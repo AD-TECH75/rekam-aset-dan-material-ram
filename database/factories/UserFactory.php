@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -22,6 +23,21 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Admin]);
+    }
+
+    public function technician(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Technician]);
+    }
+
+    public function viewer(): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Viewer]);
+    }
+
     public function definition(): array
     {
         return [
