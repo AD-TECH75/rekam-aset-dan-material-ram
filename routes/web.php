@@ -3,6 +3,9 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\MutasiStokController;
+use App\Http\Controllers\RekapController;
+use App\Http\Controllers\TrashController;
+use App\Http\Controllers\UserController;
 use App\Models\Barang;
 use App\Models\MutasiStok;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +19,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::view('/', 'home')->name('home');
+    Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
 
     Route::prefix('barang')->name('barang.')->controller(BarangController::class)->group(function () {
         Route::get('/', 'index')->name('index');
@@ -33,6 +37,19 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{barang}', 'destroy')
             ->middleware('can:delete,barang')
             ->name('destroy');
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('users', UserController::class)->except(['show']);
+
+        Route::get('/trash/{type?}', [TrashController::class, 'index'])
+            ->whereIn('type', ['barang', 'mutasi', 'users'])
+            ->name('trash.index');
+
+        Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])
+            ->whereIn('type', ['barang', 'mutasi', 'users'])
+            ->whereNumber('id')
+            ->name('trash.restore');
     });
 
     Route::prefix('mutasi-stok')->name('mutasi.')->controller(MutasiStokController::class)->group(function () {

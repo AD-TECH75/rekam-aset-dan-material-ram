@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MutasiStokFilterRequest;
 use App\Http\Requests\MutasiStokRequest;
 use App\Models\Barang;
 use App\Models\MutasiStok;
@@ -14,15 +15,23 @@ class MutasiStokController extends Controller
 {
     public function __construct(private MutasiStokService $service) {}
 
-    public function index(): View
+    public function index(MutasiStokFilterRequest $request): View
     {
+        $filters = $request->validated();
+
         $mutasi = MutasiStok::query()
+            ->filter($filters)
             ->with(['barang' => fn ($query) => $query->withTrashed()])
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('mutasi.index', compact('mutasi'));
+        return view('mutasi.index', [
+            'mutasi' => $mutasi,
+            'barangList' => Barang::orderBy('nama_barang')->get(),
+            'filters' => $filters,
+        ]);
     }
 
     public function create(): View

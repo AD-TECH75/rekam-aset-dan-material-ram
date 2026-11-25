@@ -22,6 +22,27 @@ class MutasiStokService
         });
     }
 
+    public function restore(MutasiStok $mutasi): void
+    {
+        DB::transaction(function () use ($mutasi) {
+            $barang = Barang::withTrashed()->lockForUpdate()->findOrFail($mutasi->id_barang);
+
+            if ($barang->trashed()) {
+                throw ValidationException::withMessages([
+                    'mutasi' => "Barang {$barang->nama_barang} sudah dihapus. Pulihkan barangnya terlebih dahulu.",
+                ]);
+            }
+
+            $mutasi->restore();
+
+            if ($barang->getSisaStok() < 0) {
+                throw ValidationException::withMessages([
+                    'mutasi' => "Transaksi tidak dapat dipulihkan karena sisa stok {$barang->nama_barang} akan menjadi negatif.",
+                ]);
+            }
+        });
+    }
+
     public function update(MutasiStok $mutasi, array $data): MutasiStok
     {
         return DB::transaction(function () use ($mutasi, $data) {

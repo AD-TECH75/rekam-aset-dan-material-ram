@@ -3,79 +3,135 @@
 @section('title', 'Transaksi Stok')
 
 @section('page_header')
-    <h1>Transaksi Stok</h1>
+<h1>Transaksi Stok</h1>
 @stop
 
 @section('page_content')
-    <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Riwayat Barang Masuk dan Keluar</h3>
-            @can('create', App\Models\MutasiStok::class)
-                <div class="card-tools">
-                    <a href="{{ route('mutasi.create') }}" class="btn btn-primary btn-sm">
-                        <i class="fas fa-plus"></i> Tambah Transaksi
-                    </a>
-                </div>
-            @endcan
-        </div>
-
-        <div class="card-body table-responsive p-0">
-            <table class="table table-hover text-nowrap">
-                <thead>
-                    <tr>
-                        <th style="width: 60px">No</th>
-                        <th>Tanggal</th>
-                        <th>Barang</th>
-                        <th>Jenis</th>
-                        <th class="text-right">Jumlah</th>
-                        <th>Keperluan</th>
-                        <th style="width: 160px">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($mutasi as $item)
-                        <tr>
-                            <td>{{ $mutasi->firstItem() + $loop->index }}</td>
-                            <td>{{ $item->tanggal->format('d/m/Y') }}</td>
-                            <td>{{ $item->barang?->kode_barang }} - {{ $item->barang?->nama_barang }}</td>
-                            <td>
-                                <span class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'badge-success' : 'badge-danger' }}">
-                                    {{ $item->jenis_mutasi->value }}
-                                </span>
-                            </td>
-                            <td class="text-right">{{ $item->jumlah }} {{ $item->barang?->satuan }}</td>
-                            <td>{{ \Illuminate\Support\Str::limit($item->keperluan, 40) }}</td>
-                            <td>
-                                @can('update', $item)
-                                    <a href="{{ route('mutasi.edit', $item) }}" class="btn btn-warning btn-xs">
-                                        <i class="fas fa-edit"></i> Ubah
-                                    </a>
-                                @endcan
-                                @can('delete', $item)
-                                    <form action="{{ route('mutasi.destroy', $item) }}" method="post" class="d-inline"
-                                          onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-xs">
-                                            <i class="fas fa-trash"></i> Hapus
-                                        </button>
-                                    </form>
-                                @endcan
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center text-muted">Belum ada transaksi.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        @if ($mutasi->hasPages())
-            <div class="card-footer clearfix">
-                {{ $mutasi->links() }}
-            </div>
-        @endif
+<div class="card card-outline card-primary">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-filter"></i> Filter Riwayat</h3>
     </div>
+    <form action="{{ route('mutasi.index') }}" method="get">
+        <div class="card-body">
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label for="f_id_barang">Barang</label>
+                    <select id="f_id_barang" name="id_barang" class="form-control">
+                        <option value="">Semua barang</option>
+                        @foreach ($barangList as $barang)
+                            <option value="{{ $barang->id }}" @selected(($filters['id_barang'] ?? null) == $barang->id)>
+                                {{ $barang->kode_barang }} - {{ $barang->nama_barang }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2 form-group">
+                    <label for="f_jenis_mutasi">Jenis</label>
+                    <select id="f_jenis_mutasi" name="jenis_mutasi" class="form-control">
+                        <option value="">Semua</option>
+                        <option value="Masuk" @selected(($filters['jenis_mutasi'] ?? null) === 'Masuk')>Masuk</option>
+                        <option value="Keluar" @selected(($filters['jenis_mutasi'] ?? null) === 'Keluar')>Keluar</option>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="f_tanggal_dari">Dari Tanggal</label>
+                    <input type="date" id="f_tanggal_dari" name="tanggal_dari" class="form-control"
+                        value="{{ $filters['tanggal_dari'] ?? '' }}">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="f_tanggal_sampai">Sampai Tanggal</label>
+                    <input type="date" id="f_tanggal_sampai" name="tanggal_sampai" class="form-control"
+                        value="{{ $filters['tanggal_sampai'] ?? '' }}">
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Terapkan</button>
+            <a href="{{ route('mutasi.index') }}" class="btn btn-default">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Riwayat Barang Masuk dan Keluar</h3>
+        @can('create', App\Models\MutasiStok::class)
+            <div class="card-tools">
+                <a href="{{ route('mutasi.create') }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Tambah Transaksi
+                </a>
+            </div>
+        @endcan
+    </div>
+
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover text-nowrap">
+            <thead>
+                <tr>
+                    <th style="width: 60px">No</th>
+                    <th>Tanggal</th>
+                    <th>Barang</th>
+                    <th>Jenis</th>
+                    <th class="text-right">Jumlah</th>
+                    <th>Keperluan</th>
+                    <th style="width: 160px">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($mutasi as $item)
+                    <tr>
+                        <td>{{ $mutasi->firstItem() + $loop->index }}</td>
+                        <td>{{ $item->tanggal->format('d/m/Y') }}</td>
+                        <td>{{ $item->barang?->kode_barang }} - {{ $item->barang?->nama_barang }}</td>
+                        <td>
+                            <span
+                                class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'badge-success' : 'badge-danger' }}">
+                                {{ $item->jenis_mutasi->value }}
+                            </span>
+                        </td>
+                        <td class="text-right">{{ $item->jumlah }} {{ $item->barang?->satuan }}</td>
+                        <td>{{ \Illuminate\Support\Str::limit($item->keperluan, 40) }}</td>
+                        <td>
+                            @can('update', $item)
+                                <a href="{{ route('mutasi.edit', $item) }}" class="btn btn-warning btn-xs">
+                                    <i class="fas fa-edit"></i> Ubah
+                                </a>
+                            @endcan
+                            @can('delete', $item)
+                                <form action="{{ route('mutasi.destroy', $item) }}" method="post" class="d-inline"
+                                    onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-xs">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </form>
+                            @endcan
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Belum ada transaksi.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if ($mutasi->hasPages())
+        <div class="card-footer clearfix">
+            {{ $mutasi->links() }}
+        </div>
+    @endif
+</div>
 @stop
