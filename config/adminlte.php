@@ -775,9 +775,16 @@ return [
         ['type' => 'fullscreen-widget', 'topnav_right' => true],
         ['header' => 'MENU UTAMA'],
         [
-            'text' => 'Beranda',
-            'url' => '/',
-            'icon' => 'fas fa-fw fa-home',
+            'text' => 'Transaksi Stok',
+            'url' => 'mutasi-stok',
+            'icon' => 'fas fa-fw fa-exchange-alt',
+            'active' => ['mutasi-stok', 'mutasi-stok/*'],
+        ],
+        [
+            'text' => 'Data Barang',
+            'url' => 'barang',
+            'icon' => 'fas fa-fw fa-boxes',
+            'active' => ['barang', 'barang/*'],
         ],
     ],
 

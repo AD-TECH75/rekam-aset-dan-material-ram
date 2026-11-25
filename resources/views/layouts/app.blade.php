@@ -5,6 +5,7 @@
 @stop
 
 @section('content')
+    @include('partials.flash')
     @yield('page_content')
 @stop
 

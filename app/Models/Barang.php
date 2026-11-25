@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\JenisMutasi;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Barang extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $table = 'barang';
+
+    protected $fillable = [
+        'kode_barang',
+        'nama_barang',
+        'satuan',
+        'stok_minimum',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'stok_minimum' => 'integer',
+        ];
+    }
+
+    public function mutasiStok(): HasMany
+    {
+        return $this->hasMany(MutasiStok::class, 'id_barang');
+    }
+
+    public function getSisaStok(?int $exceptMutasiId = null): int
+    {
+        $totals = $this->mutasiStok() // otomatis hanya transaksi yang belum soft delete
+            ->when($exceptMutasiId, fn ($query) => $query->where('id', '!=', $exceptMutasiId))
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN jenis_mutasi = ? THEN jumlah ELSE 0 END), 0) AS total_masuk',
+                [JenisMutasi::Masuk->value]
+            )
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN jenis_mutasi = ? THEN jumlah ELSE 0 END), 0) AS total_keluar',
+                [JenisMutasi::Keluar->value]
+            )
+            ->first();
+
+        return (int) $totals->total_masuk - (int) $totals->total_keluar;
+    }
+}
