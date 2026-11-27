@@ -6,6 +6,7 @@ use App\Http\Controllers\MutasiStokController;
 use App\Http\Controllers\RekapController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\DashboardController;
 use App\Models\Barang;
 use App\Models\MutasiStok;
 use Illuminate\Support\Facades\Route;
@@ -18,7 +19,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::view('/', 'home')->name('home');
+    Route::get('/', DashboardController::class)->name('home');
     Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
 
     Route::prefix('barang')->name('barang.')->controller(BarangController::class)->group(function () {
