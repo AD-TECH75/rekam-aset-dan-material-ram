@@ -7,6 +7,8 @@ use App\Http\Controllers\RekapController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ChartController;
+use App\Http\Controllers\ExportController;
 use App\Models\Barang;
 use App\Models\MutasiStok;
 use Illuminate\Support\Facades\Route;
@@ -21,11 +23,19 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/', DashboardController::class)->name('home');
     Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
+    Route::get('/grafik', [ChartController::class, 'index'])->name('chart.index');
+
+    Route::middleware('can:export')->prefix('export')->name('export.')->controller(ExportController::class)->group(function () {
+        Route::get('/rekap/csv', 'rekapCsv')->name('rekap.csv');
+        Route::get('/rekap/pdf', 'rekapPdf')->name('rekap.pdf');
+        Route::get('/riwayat/csv', 'riwayatCsv')->name('riwayat.csv');
+        Route::get('/riwayat/pdf', 'riwayatPdf')->name('riwayat.pdf');
+    });
 
     Route::prefix('barang')->name('barang.')->controller(BarangController::class)->group(function () {
         Route::get('/', 'index')->name('index');
 
-        Route::middleware('can:create,'.Barang::class)->group(function () {
+        Route::middleware('can:create,' . Barang::class)->group(function () {
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
         });
@@ -56,7 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('mutasi-stok')->name('mutasi.')->controller(MutasiStokController::class)->group(function () {
         Route::get('/', 'index')->name('index');
 
-        Route::middleware('can:create,'.MutasiStok::class)->group(function () {
+        Route::middleware('can:create,' . MutasiStok::class)->group(function () {
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
         });

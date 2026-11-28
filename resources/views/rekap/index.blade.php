@@ -12,7 +12,15 @@
         <h3 class="card-title">Total Masuk, Total Keluar, dan Sisa Stok per Barang</h3>
         <div class="card-tools">
             <span class="badge badge-danger">Merah</span>
-            <small class="text-muted">sisa stok kurang dari stok minimum</small>
+            <small class="text-muted mr-2">sisa stok kurang dari stok minimum</small>
+            @can('export')
+                <a href="{{ route('export.rekap.csv') }}" class="btn btn-success btn-xs">
+                    <i class="fas fa-file-csv"></i> CSV
+                </a>
+                <a href="{{ route('export.rekap.pdf') }}" class="btn btn-danger btn-xs">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+            @endcan
         </div>
     </div>
 
@@ -41,7 +49,7 @@
                         <td class="text-right font-weight-bold">
                             {{ number_format($row->sisa_stok, 0, ',', '.') }}
                             @if ($row->di_bawah_minimum)
-                                <span class="badge badge-danger" title="Stok minimum: {{ $row->stok_minimum }}">Di bawah minimum</span>
+                                <span class="badge badge-danger" title="Stok minimum: {{ $row->stok_minimum }}">{{ 'Di bawah minimum' }}</span>
                             @endif
                         </td>
                     </tr>

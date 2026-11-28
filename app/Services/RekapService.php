@@ -74,4 +74,45 @@ class RekapService {
             'keluar' => (int) ($counts[JenisMutasi::Keluar->value] ?? 0),
         ];
     }
+
+    /**
+     * Tren jumlah unit Masuk dan Keluar per bulan.
+     * Bulan terakhir adalah bulan dari $until (default: bulan berjalan).
+     */
+    public function getMonthlyTrend(int $months = 12, ?int $barangId = null, ?CarbonInterface $until = null): array {
+        $end = ($until ?? now())->copy()->startOfMonth();
+        $start = $end->copy()->subMonths($months - 1);
+
+        $buckets = [];
+        for ($cursor = $start->copy(); $cursor <= $end; $cursor->addMonth()) {
+            $buckets[$cursor->format('Y-m')] = [
+                'label' => $cursor->translatedFormat('M Y'),
+                'masuk' => 0,
+                'keluar' => 0,
+            ];
+        }
+
+        // Dikelompokkan per hari lalu dijumlah per bulan di PHP, agar berjalan di PostgreSQL maupun SQLite
+        $rows = MutasiStok::query() // otomatis hanya transaksi yang belum soft delete
+            ->when($barangId, fn($query, $id) => $query->where('id_barang', $id))
+            ->whereDate('tanggal', '>=', $start->toDateString())
+            ->whereDate('tanggal', '<=', $end->copy()->endOfMonth()->toDateString())
+            ->selectRaw('tanggal, jenis_mutasi, SUM(jumlah) AS total')
+            ->groupBy('tanggal', 'jenis_mutasi')
+            ->get();
+
+        foreach ($rows as $row) {
+            $key = $row->tanggal->format('Y-m');
+            $field = $row->jenis_mutasi === JenisMutasi::Masuk ? 'masuk' : 'keluar';
+
+            $buckets[$key][$field] += (int) $row->total;
+        }
+
+        return [
+            'months' => array_keys($buckets),
+            'labels' => array_column($buckets, 'label'),
+            'masuk' => array_column($buckets, 'masuk'),
+            'keluar' => array_column($buckets, 'keluar'),
+        ];
+    }
 }

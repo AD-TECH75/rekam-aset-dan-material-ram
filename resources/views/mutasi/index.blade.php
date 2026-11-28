@@ -65,13 +65,21 @@
 <div class="card">
     <div class="card-header">
         <h3 class="card-title">Riwayat Barang Masuk dan Keluar</h3>
-        @can('create', App\Models\MutasiStok::class)
-            <div class="card-tools">
+        <div class="card-tools">
+            @can('export')
+                <a href="{{ route('export.riwayat.csv', $filters) }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-file-csv"></i> CSV
+                </a>
+                <a href="{{ route('export.riwayat.pdf', $filters) }}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+            @endcan
+            @can('create', App\Models\MutasiStok::class)
                 <a href="{{ route('mutasi.create') }}" class="btn btn-primary btn-sm">
                     <i class="fas fa-plus"></i> Tambah Transaksi
                 </a>
-            </div>
-        @endcan
+            @endcan
+        </div>
     </div>
 
     <div class="card-body table-responsive p-0">

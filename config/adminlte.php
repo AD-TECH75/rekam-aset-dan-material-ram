@@ -451,8 +451,21 @@ return [
     'rtl' => [
         'enabled' => null,
         'locales' => [
-            'ar', 'arc', 'ckb', 'dv', 'fa', 'ha', 'he', 'khw', 'ks', 'ps',
-            'sd', 'ug', 'ur', 'uz-AF', 'yi',
+            'ar',
+            'arc',
+            'ckb',
+            'dv',
+            'fa',
+            'ha',
+            'he',
+            'khw',
+            'ks',
+            'ps',
+            'sd',
+            'ug',
+            'ur',
+            'uz-AF',
+            'yi',
         ],
     ],
 
@@ -814,6 +827,12 @@ return [
             'icon' => 'fas fa-fw fa-trash-restore',
             'active' => ['trash', 'trash/*'],
             'can' => 'admin',
+        ],
+        [
+            'text' => 'Grafik Stok',
+            'url' => 'grafik',
+            'icon' => 'fas fa-fw fa-chart-line',
+            'active' => ['grafik'],
         ],
     ],
 
