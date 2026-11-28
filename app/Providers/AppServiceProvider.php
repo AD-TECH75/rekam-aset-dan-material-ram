@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider {
     /**
@@ -24,5 +25,9 @@ class AppServiceProvider extends ServiceProvider {
 
         Gate::define('admin', fn(User $user) => $user->isAdmin());
         Gate::define('export', fn(User $user) => $user->hasRole(UserRole::Admin, UserRole::Technician)); // BARU
+
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
     }
 }
