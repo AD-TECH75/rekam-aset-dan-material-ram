@@ -15,7 +15,7 @@ abstract class TestCase extends BaseTestCase
         if (DB::connection()->getDriverName() !== 'sqlite') {
             throw new RuntimeException(
                 'tes harus memakai SQLite in-memory agar database Neon tidak tersentuh. '
-                . 'periksa DB_CONNECTION, DB_DATABASE, dan DB_URL di phpunit.xml.'
+                .'periksa DB_CONNECTION, DB_DATABASE, dan DB_URL di phpunit.xml.'
             );
         }
     }

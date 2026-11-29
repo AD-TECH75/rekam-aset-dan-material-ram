@@ -10,25 +10,27 @@ use Maatwebsite\Excel\Concerns\WithCustomCsvSettings;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class MutasiStokExport implements FromCollection, WithHeadings, WithMapping, WithCustomCsvSettings {
+class MutasiStokExport implements FromCollection, WithCustomCsvSettings, WithHeadings, WithMapping
+{
     use NeutralizesFormulas;
 
     /**
      * @param  array<string, mixed>  $filters  Filter yang sama dengan halaman Transaksi Stok
      */
-    public function __construct(private array $filters = []) {
-    }
+    public function __construct(private array $filters = []) {}
 
-    public function collection(): Collection {
+    public function collection(): Collection
+    {
         return MutasiStok::query() // otomatis hanya transaksi yang belum soft delete
             ->filter($this->filters)
-            ->with(['barang' => fn($query) => $query->withTrashed()])
+            ->with(['barang' => fn ($query) => $query->withTrashed()])
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
             ->get();
     }
 
-    public function headings(): array {
+    public function headings(): array
+    {
         return [
             'Tanggal',
             'Kode Barang',
@@ -41,9 +43,10 @@ class MutasiStokExport implements FromCollection, WithHeadings, WithMapping, Wit
     }
 
     /**
-     * @param  \App\Models\MutasiStok  $row
+     * @param  MutasiStok  $row
      */
-    public function map($row): array {
+    public function map($row): array
+    {
         return [
             $row->tanggal->format('Y-m-d'),
             $this->safe($row->barang?->kode_barang),
@@ -55,7 +58,8 @@ class MutasiStokExport implements FromCollection, WithHeadings, WithMapping, Wit
         ];
     }
 
-    public function getCsvSettings(): array {
+    public function getCsvSettings(): array
+    {
         return [
             'delimiter' => ';',
             'use_bom' => true,

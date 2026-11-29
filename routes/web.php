@@ -2,13 +2,13 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\ChartController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\MutasiStokController;
 use App\Http\Controllers\RekapController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ChartController;
-use App\Http\Controllers\ExportController;
 use App\Models\Barang;
 use App\Models\MutasiStok;
 use Illuminate\Support\Facades\Route;
@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('barang')->name('barang.')->controller(BarangController::class)->group(function () {
         Route::get('/', 'index')->name('index');
 
-        Route::middleware('can:create,' . Barang::class)->group(function () {
+        Route::middleware('can:create,'.Barang::class)->group(function () {
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
         });
@@ -66,7 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('mutasi-stok')->name('mutasi.')->controller(MutasiStokController::class)->group(function () {
         Route::get('/', 'index')->name('index');
 
-        Route::middleware('can:create,' . MutasiStok::class)->group(function () {
+        Route::middleware('can:create,'.MutasiStok::class)->group(function () {
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
         });

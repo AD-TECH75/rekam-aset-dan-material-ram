@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Providers;
 
 use App\Enums\UserRole;
@@ -25,8 +26,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFour();
 
-        Gate::define('admin', fn(User $user) => $user->isAdmin());
-        Gate::define('export', fn(User $user) => $user->hasRole(UserRole::Admin, UserRole::Technician)); // BARU
+        Gate::define('admin', fn (User $user) => $user->isAdmin());
+        Gate::define('export', fn (User $user) => $user->hasRole(UserRole::Admin, UserRole::Technician)); // BARU
 
         if ($this->app->isProduction()) {
             URL::forceScheme('https');

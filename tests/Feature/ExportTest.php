@@ -14,21 +14,25 @@ use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
-class ExportTest extends TestCase {
+class ExportTest extends TestCase
+{
     use RefreshDatabase;
 
-    protected function setUp(): void {
+    protected function setUp(): void
+    {
         parent::setUp();
 
         $this->travelTo(Carbon::parse('2026-11-28 09:00:00'));
     }
 
     /** @return list<string> */
-    private function exportRoutes(): array {
+    private function exportRoutes(): array
+    {
         return ['export.rekap.csv', 'export.rekap.pdf', 'export.riwayat.csv', 'export.riwayat.pdf'];
     }
 
-    private function mutasi(Barang $barang, string $jenis, int $jumlah, string $tanggal, ?string $keperluan = null): MutasiStok {
+    private function mutasi(Barang $barang, string $jenis, int $jumlah, string $tanggal, ?string $keperluan = null): MutasiStok
+    {
         return MutasiStok::factory()->create([
             'id_barang' => $barang->id,
             'jenis_mutasi' => $jenis,
@@ -45,7 +49,8 @@ class ExportTest extends TestCase {
      *
      * @return array{0: Barang, 1: Barang}
      */
-    private function seedSample(): array {
+    private function seedSample(): array
+    {
         $a = Barang::factory()->create([
             'kode_barang' => 'A-1',
             'nama_barang' => 'Kertas A4',
@@ -68,36 +73,41 @@ class ExportTest extends TestCase {
     }
 
     /** @return list<list<string>> */
-    private function parseCsv(string $csv): array {
+    private function parseCsv(string $csv): array
+    {
         if (str_starts_with($csv, "\xEF\xBB\xBF")) {
             $csv = substr($csv, 3);
         }
 
         $lines = array_values(array_filter(
             explode("\n", str_replace("\r\n", "\n", $csv)),
-            fn(string $line) => $line !== ''
+            fn (string $line) => $line !== ''
         ));
 
-        return array_map(fn(string $line) => str_getcsv($line, ';', '"', '\\'), $lines);
+        return array_map(fn (string $line) => str_getcsv($line, ';', '"', '\\'), $lines);
     }
 
-    private function rekapCsv(): array {
+    private function rekapCsv(): array
+    {
         return $this->parseCsv(Excel::raw(new RekapExport(app(RekapService::class)), ExcelFormat::CSV));
     }
 
-    private function riwayatCsv(array $filters = []): array {
+    private function riwayatCsv(array $filters = []): array
+    {
         return $this->parseCsv(Excel::raw(new MutasiStokExport($filters), ExcelFormat::CSV));
     }
 
     // ---------- Hak akses ----------
 
-    public function test_guest_is_redirected_to_login(): void {
+    public function test_guest_is_redirected_to_login(): void
+    {
         foreach ($this->exportRoutes() as $name) {
             $this->get(route($name))->assertRedirect(route('login'));
         }
     }
 
-    public function test_viewer_cannot_export(): void {
+    public function test_viewer_cannot_export(): void
+    {
         $this->actingAs(User::factory()->viewer()->create());
 
         foreach ($this->exportRoutes() as $name) {
@@ -105,7 +115,8 @@ class ExportTest extends TestCase {
         }
     }
 
-    public function test_admin_and_technician_can_download_all_exports(): void {
+    public function test_admin_and_technician_can_download_all_exports(): void
+    {
         $this->seedSample();
 
         foreach (['admin', 'technician'] as $role) {
@@ -119,7 +130,8 @@ class ExportTest extends TestCase {
 
     // ---------- Respons ----------
 
-    public function test_download_filenames_contain_date(): void {
+    public function test_download_filenames_contain_date(): void
+    {
         $this->actingAs(User::factory()->admin()->create());
 
         $this->get(route('export.rekap.csv'))->assertDownload('rekap-stok-2026-11-28.csv');
@@ -128,7 +140,8 @@ class ExportTest extends TestCase {
         $this->get(route('export.riwayat.pdf'))->assertDownload('riwayat-transaksi-2026-11-28.pdf');
     }
 
-    public function test_pdf_exports_are_real_pdf_files(): void {
+    public function test_pdf_exports_are_real_pdf_files(): void
+    {
         $this->seedSample();
         $this->actingAs(User::factory()->technician()->create());
 
@@ -143,7 +156,8 @@ class ExportTest extends TestCase {
 
     // ---------- Isi CSV ----------
 
-    public function test_rekap_csv_content(): void {
+    public function test_rekap_csv_content(): void
+    {
         $this->seedSample();
 
         $csv = Excel::raw(new RekapExport(app(RekapService::class)), ExcelFormat::CSV);
@@ -160,7 +174,8 @@ class ExportTest extends TestCase {
         $this->assertSame(['B-1', 'Tinta Hitam', 'botol', '5', '0', '5', '1', 'Aman'], $rows[2]);
     }
 
-    public function test_riwayat_csv_content_is_newest_first_and_skips_deleted(): void {
+    public function test_riwayat_csv_content_is_newest_first_and_skips_deleted(): void
+    {
         $this->seedSample();
 
         $rows = $this->riwayatCsv();
@@ -175,10 +190,11 @@ class ExportTest extends TestCase {
         $this->assertSame(['2026-11-01', 'A-1', 'Kertas A4', 'Masuk', '20', 'rim', 'Pengadaan awal'], $rows[3]);
     }
 
-    public function test_riwayat_csv_respects_filters(): void {
+    public function test_riwayat_csv_respects_filters(): void
+    {
         [$a] = $this->seedSample();
 
-        $keperluan = fn(array $filters) => array_column(array_slice($this->riwayatCsv($filters), 1), 6);
+        $keperluan = fn (array $filters) => array_column(array_slice($this->riwayatCsv($filters), 1), 6);
 
         $this->assertSame(['Praktikum', 'Pengadaan awal'], $keperluan(['id_barang' => $a->id]));
         $this->assertSame(['Praktikum'], $keperluan(['jenis_mutasi' => 'Keluar']));
@@ -188,7 +204,8 @@ class ExportTest extends TestCase {
         );
     }
 
-    public function test_csv_neutralizes_formula_injection(): void {
+    public function test_csv_neutralizes_formula_injection(): void
+    {
         $barang = Barang::factory()->create([
             'kode_barang' => 'X-1',
             'nama_barang' => '=HYPERLINK("http://evil.test")',
@@ -207,7 +224,8 @@ class ExportTest extends TestCase {
 
     // ---------- Filter lewat route ----------
 
-    public function test_riwayat_csv_route_passes_active_filters_to_export(): void {
+    public function test_riwayat_csv_route_passes_active_filters_to_export(): void
+    {
         [$a] = $this->seedSample();
         Excel::fake();
 
@@ -220,7 +238,8 @@ class ExportTest extends TestCase {
         });
     }
 
-    public function test_invalid_filters_redirect_back_with_errors(): void {
+    public function test_invalid_filters_redirect_back_with_errors(): void
+    {
         $this->actingAs(User::factory()->admin()->create());
 
         foreach (['export.riwayat.csv', 'export.riwayat.pdf'] as $name) {
@@ -232,7 +251,8 @@ class ExportTest extends TestCase {
 
     // ---------- Isi PDF (dirender dari view) ----------
 
-    public function test_rekap_pdf_view_content(): void {
+    public function test_rekap_pdf_view_content(): void
+    {
         $this->seedSample();
         $this->actingAs(User::factory()->admin()->create(['name' => 'Petugas Lab']));
 
@@ -253,7 +273,8 @@ class ExportTest extends TestCase {
         $this->assertStringContainsString('<td class="right">10</td>', $html); // total sisa
     }
 
-    public function test_mutasi_pdf_view_content(): void {
+    public function test_mutasi_pdf_view_content(): void
+    {
         $this->seedSample();
         $this->actingAs(User::factory()->admin()->create());
 
@@ -277,7 +298,8 @@ class ExportTest extends TestCase {
 
     // ---------- Tombol di halaman ----------
 
-    public function test_export_buttons_are_hidden_for_viewer(): void {
+    public function test_export_buttons_are_hidden_for_viewer(): void
+    {
         $this->actingAs(User::factory()->viewer()->create());
 
         $this->get(route('rekap.index'))
@@ -291,7 +313,8 @@ class ExportTest extends TestCase {
             ->assertDontSee(route('export.riwayat.pdf'));
     }
 
-    public function test_export_buttons_are_visible_for_admin_and_technician(): void {
+    public function test_export_buttons_are_visible_for_admin_and_technician(): void
+    {
         foreach (['admin', 'technician'] as $role) {
             $this->actingAs(User::factory()->{$role}()->create());
 
@@ -307,7 +330,8 @@ class ExportTest extends TestCase {
         }
     }
 
-    public function test_riwayat_export_buttons_carry_active_filter(): void {
+    public function test_riwayat_export_buttons_carry_active_filter(): void
+    {
         $this->actingAs(User::factory()->technician()->create())
             ->get(route('mutasi.index', ['jenis_mutasi' => 'Keluar']))
             ->assertOk()

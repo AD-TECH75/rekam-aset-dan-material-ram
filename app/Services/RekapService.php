@@ -8,7 +8,8 @@ use App\Models\MutasiStok;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 
-class RekapService {
+class RekapService
+{
     /**
      * Rekap semua barang aktif. Transaksi yang sudah di-soft delete tidak dihitung,
      * dan barang tanpa transaksi tampil 0.
@@ -17,14 +18,15 @@ class RekapService {
      * Rekap semua barang aktif. Transaksi yang sudah di-soft delete tidak dihitung,
      * dan barang tanpa transaksi tampil 0.
      */
-    public function getRekap(): Collection {
+    public function getRekap(): Collection
+    {
         return Barang::query()
             ->withSum(
-                ['mutasiStok as total_masuk' => fn($query) => $query->where('jenis_mutasi', JenisMutasi::Masuk->value)],
+                ['mutasiStok as total_masuk' => fn ($query) => $query->where('jenis_mutasi', JenisMutasi::Masuk->value)],
                 'jumlah'
             )
             ->withSum(
-                ['mutasiStok as total_keluar' => fn($query) => $query->where('jenis_mutasi', JenisMutasi::Keluar->value)],
+                ['mutasiStok as total_keluar' => fn ($query) => $query->where('jenis_mutasi', JenisMutasi::Keluar->value)],
                 'jumlah'
             )
             ->orderBy('kode_barang')
@@ -41,7 +43,8 @@ class RekapService {
             });
     }
 
-    public function getTotals(Collection $rekap): array {
+    public function getTotals(Collection $rekap): array
+    {
         return [
             'total_masuk' => (int) $rekap->sum('total_masuk'),
             'total_keluar' => (int) $rekap->sum('total_keluar'),
@@ -52,14 +55,16 @@ class RekapService {
     /**
      * BARU: barang dengan sisa stok kurang dari stok minimum.
      */
-    public function getLowStock(Collection $rekap): Collection {
-        return $rekap->filter(fn(Barang $barang) => $barang->di_bawah_minimum)->values();
+    public function getLowStock(Collection $rekap): Collection
+    {
+        return $rekap->filter(fn (Barang $barang) => $barang->di_bawah_minimum)->values();
     }
 
     /**
      * BARU: jumlah transaksi Masuk dan Keluar pada bulan berjalan (atau bulan dari $date).
      */
-    public function getMonthlyTransactionCounts(?CarbonInterface $date = null): array {
+    public function getMonthlyTransactionCounts(?CarbonInterface $date = null): array
+    {
         $date ??= now();
 
         $counts = MutasiStok::query()
@@ -79,7 +84,8 @@ class RekapService {
      * Tren jumlah unit Masuk dan Keluar per bulan.
      * Bulan terakhir adalah bulan dari $until (default: bulan berjalan).
      */
-    public function getMonthlyTrend(int $months = 12, ?int $barangId = null, ?CarbonInterface $until = null): array {
+    public function getMonthlyTrend(int $months = 12, ?int $barangId = null, ?CarbonInterface $until = null): array
+    {
         $end = ($until ?? now())->copy()->startOfMonth();
         $start = $end->copy()->subMonths($months - 1);
 
@@ -94,7 +100,7 @@ class RekapService {
 
         // Dikelompokkan per hari lalu dijumlah per bulan di PHP, agar berjalan di PostgreSQL maupun SQLite
         $rows = MutasiStok::query() // otomatis hanya transaksi yang belum soft delete
-            ->when($barangId, fn($query, $id) => $query->where('id_barang', $id))
+            ->when($barangId, fn ($query, $id) => $query->where('id_barang', $id))
             ->whereDate('tanggal', '>=', $start->toDateString())
             ->whereDate('tanggal', '<=', $end->copy()->endOfMonth()->toDateString())
             ->selectRaw('tanggal, jenis_mutasi, SUM(jumlah) AS total')

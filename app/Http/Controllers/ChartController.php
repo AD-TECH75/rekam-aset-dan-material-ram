@@ -7,8 +7,10 @@ use App\Models\Barang;
 use App\Services\RekapService;
 use Illuminate\View\View;
 
-class ChartController extends Controller {
-    public function index(StockChartFilterRequest $request, RekapService $rekapService): View {
+class ChartController extends Controller
+{
+    public function index(StockChartFilterRequest $request, RekapService $rekapService): View
+    {
         $filters = $request->validated();
 
         $months = (int) ($filters['bulan'] ?? 12);
@@ -21,7 +23,7 @@ class ChartController extends Controller {
             'selectedBarang' => $selectedBarang,
             'months' => $months,
             'yAxisTitle' => $selectedBarang
-                ? 'Jumlah (' . $selectedBarang->satuan . ')'
+                ? 'Jumlah ('.$selectedBarang->satuan.')'
                 : 'Jumlah unit (semua satuan)',
         ]);
     }

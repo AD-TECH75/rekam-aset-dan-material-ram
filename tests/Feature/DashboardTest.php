@@ -10,10 +10,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-class DashboardTest extends TestCase {
+class DashboardTest extends TestCase
+{
     use RefreshDatabase;
 
-    private function mutasi(Barang $barang, string $jenis, int $jumlah, string $tanggal = '2026-11-10'): MutasiStok {
+    private function mutasi(Barang $barang, string $jenis, int $jumlah, string $tanggal = '2026-11-10'): MutasiStok
+    {
         return MutasiStok::factory()->create([
             'id_barang' => $barang->id,
             'jenis_mutasi' => $jenis,
@@ -23,7 +25,8 @@ class DashboardTest extends TestCase {
     }
 
     /** Data contoh: yang berstatus "di bawah minimum" hanya A-LOW, D-EMPTY, dan F-DELTX */
-    private function seedLowStockSample(): void {
+    private function seedLowStockSample(): void
+    {
         $a = Barang::factory()->create(['kode_barang' => 'A-LOW', 'stok_minimum' => 10]);
         $this->mutasi($a, 'Masuk', 15);
         $this->mutasi($a, 'Keluar', 10); // sisa 5 < 10
@@ -44,11 +47,13 @@ class DashboardTest extends TestCase {
         Barang::factory()->create(['kode_barang' => 'G-DEL', 'stok_minimum' => 10])->delete(); // barang terhapus
     }
 
-    public function test_guest_is_redirected_to_login(): void {
+    public function test_guest_is_redirected_to_login(): void
+    {
         $this->get(route('home'))->assertRedirect(route('login'));
     }
 
-    public function test_all_roles_can_open_dashboard(): void {
+    public function test_all_roles_can_open_dashboard(): void
+    {
         foreach (['admin', 'technician', 'viewer'] as $role) {
             $this->actingAs(User::factory()->{$role}()->create())
                 ->get(route('home'))
@@ -58,7 +63,8 @@ class DashboardTest extends TestCase {
         }
     }
 
-    public function test_low_stock_means_below_minimum_only(): void {
+    public function test_low_stock_means_below_minimum_only(): void
+    {
         $this->seedLowStockSample();
 
         $service = app(RekapService::class);
@@ -71,30 +77,33 @@ class DashboardTest extends TestCase {
         $this->assertSame(['A-LOW', 'D-EMPTY', 'F-DELTX'], $low);
     }
 
-    public function test_dashboard_lists_low_stock_items(): void {
+    public function test_dashboard_lists_low_stock_items(): void
+    {
         $this->seedLowStockSample();
 
         $this->actingAs(User::factory()->viewer()->create())
             ->get(route('home'))
             ->assertOk()
             ->assertViewHas('jumlahBarang', 6)
-            ->assertViewHas('lowStock', fn($low) => $low->pluck('kode_barang')->sort()->values()->all()
+            ->assertViewHas('lowStock', fn ($low) => $low->pluck('kode_barang')->sort()->values()->all()
                 === ['A-LOW', 'D-EMPTY', 'F-DELTX'])
             ->assertSee('A-LOW');
     }
 
-    public function test_dashboard_shows_success_message_when_no_low_stock(): void {
+    public function test_dashboard_shows_success_message_when_no_low_stock(): void
+    {
         $barang = Barang::factory()->create(['stok_minimum' => 5]);
         $this->mutasi($barang, 'Masuk', 5);
 
         $this->actingAs(User::factory()->viewer()->create())
             ->get(route('home'))
             ->assertOk()
-            ->assertViewHas('lowStock', fn($low) => $low->isEmpty())
+            ->assertViewHas('lowStock', fn ($low) => $low->isEmpty())
             ->assertSee('Semua barang berada di atas atau sama dengan stok minimum');
     }
 
-    public function test_monthly_transaction_counts_use_current_month_only(): void {
+    public function test_monthly_transaction_counts_use_current_month_only(): void
+    {
         $this->travelTo(Carbon::parse('2026-11-15 10:00:00'));
 
         $barang = Barang::factory()->create();
@@ -115,7 +124,8 @@ class DashboardTest extends TestCase {
             ->assertViewHas('summary', $expected);
     }
 
-    public function test_dashboard_shows_latest_five_active_transactions(): void {
+    public function test_dashboard_shows_latest_five_active_transactions(): void
+    {
         $barang = Barang::factory()->create();
 
         foreach (range(1, 6) as $i) {
@@ -135,13 +145,14 @@ class DashboardTest extends TestCase {
         $this->actingAs(User::factory()->viewer()->create())
             ->get(route('home'))
             ->assertOk()
-            ->assertViewHas('latest', fn($latest) => $latest->count() === 5
+            ->assertViewHas('latest', fn ($latest) => $latest->count() === 5
                 && $latest->first()->keperluan === 'tx-6'
                 && $latest->pluck('keperluan')->doesntContain('tx-1')
                 && $latest->pluck('keperluan')->doesntContain('tx-terhapus'));
     }
 
-    public function test_rekap_marks_low_stock_rows_red(): void {
+    public function test_rekap_marks_low_stock_rows_red(): void
+    {
         Barang::factory()->create(['stok_minimum' => 10]); // sisa 0
 
         $this->actingAs(User::factory()->viewer()->create())
@@ -151,7 +162,8 @@ class DashboardTest extends TestCase {
             ->assertSee('Di bawah minimum');
     }
 
-    public function test_rekap_does_not_mark_sufficient_stock(): void {
+    public function test_rekap_does_not_mark_sufficient_stock(): void
+    {
         $barang = Barang::factory()->create(['stok_minimum' => 5]);
         $this->mutasi($barang, 'Masuk', 5);
 

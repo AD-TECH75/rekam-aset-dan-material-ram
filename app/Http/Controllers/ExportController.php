@@ -13,8 +13,10 @@ use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
 
-class ExportController extends Controller {
-    public function rekapCsv(RekapService $rekapService): Response {
+class ExportController extends Controller
+{
+    public function rekapCsv(RekapService $rekapService): Response
+    {
         return Excel::download(
             new RekapExport($rekapService),
             $this->filename('rekap-stok', 'csv'),
@@ -22,7 +24,8 @@ class ExportController extends Controller {
         );
     }
 
-    public function rekapPdf(RekapService $rekapService): Response {
+    public function rekapPdf(RekapService $rekapService): Response
+    {
         $rekap = $rekapService->getRekap();
 
         return Pdf::loadView('pdf.rekap', [
@@ -33,7 +36,8 @@ class ExportController extends Controller {
             ->download($this->filename('rekap-stok', 'pdf'));
     }
 
-    public function riwayatCsv(MutasiStokFilterRequest $request): Response {
+    public function riwayatCsv(MutasiStokFilterRequest $request): Response
+    {
         return Excel::download(
             new MutasiStokExport($request->validated()),
             $this->filename('riwayat-transaksi', 'csv'),
@@ -41,7 +45,8 @@ class ExportController extends Controller {
         );
     }
 
-    public function riwayatPdf(MutasiStokFilterRequest $request): Response {
+    public function riwayatPdf(MutasiStokFilterRequest $request): Response
+    {
         $filters = $request->validated();
 
         return Pdf::loadView('pdf.mutasi', [
@@ -52,8 +57,9 @@ class ExportController extends Controller {
             ->download($this->filename('riwayat-transaksi', 'pdf'));
     }
 
-    private function filename(string $base, string $extension): string {
-        return $base . '-' . now()->format('Y-m-d') . '.' . $extension;
+    private function filename(string $base, string $extension): string
+    {
+        return $base.'-'.now()->format('Y-m-d').'.'.$extension;
     }
 
     /**
@@ -61,16 +67,17 @@ class ExportController extends Controller {
      *
      * @return list<string>
      */
-    private function describeFilters(array $filters): array {
+    private function describeFilters(array $filters): array
+    {
         $lines = [];
 
         if (! empty($filters['id_barang'])) {
             $barang = Barang::find($filters['id_barang']);
-            $lines[] = 'Barang: ' . $barang->kode_barang . ' - ' . $barang->nama_barang;
+            $lines[] = 'Barang: '.$barang->kode_barang.' - '.$barang->nama_barang;
         }
 
         if (! empty($filters['jenis_mutasi'])) {
-            $lines[] = 'Jenis: ' . $filters['jenis_mutasi'];
+            $lines[] = 'Jenis: '.$filters['jenis_mutasi'];
         }
 
         if (! empty($filters['tanggal_dari']) || ! empty($filters['tanggal_sampai'])) {
@@ -81,7 +88,7 @@ class ExportController extends Controller {
                 ? Carbon::parse($filters['tanggal_sampai'])->format('d/m/Y')
                 : 'sekarang';
 
-            $lines[] = 'Periode: ' . $dari . ' s.d. ' . $sampai;
+            $lines[] = 'Periode: '.$dari.' s.d. '.$sampai;
         }
 
         return $lines ?: ['Semua transaksi'];

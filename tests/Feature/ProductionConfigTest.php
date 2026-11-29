@@ -1,4 +1,5 @@
 <?php
+
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
@@ -8,7 +9,7 @@ class ProductionConfigTest extends TestCase
 {
     public function test_proxy_headers_are_trusted(): void
     {
-        Route::get('/_test/secure', fn() => request()->isSecure() ? 'secure' : 'plain');
+        Route::get('/_test/secure', fn () => request()->isSecure() ? 'secure' : 'plain');
 
         $this->get('http://localhost/_test/secure')->assertContent('plain');
 
