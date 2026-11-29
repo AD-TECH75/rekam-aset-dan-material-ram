@@ -34,7 +34,7 @@ class ProductionConfigTest extends TestCase
         $example = file_get_contents(base_path('.env.example'));
 
         $this->assertStringContainsString('DB_SSLMODE=require', $example);
-        $this->assertStringContainsString('SESSION_DRIVER=database', $example);
+        $this->assertStringContainsString('SESSION_DRIVER=cookie', $example);
         $this->assertStringContainsString('LOG_CHANNEL=stderr', $example);
         $this->assertMatchesRegularExpression('/^APP_KEY=\s*$/m', $example);
         $this->assertMatchesRegularExpression('/^DB_URL=\s*$/m', $example);
@@ -51,6 +51,7 @@ class ProductionConfigTest extends TestCase
 
         $dockerfile = file_get_contents(base_path('Dockerfile'));
         $this->assertStringContainsString('frankenphp', $dockerfile);
+        $this->assertStringContainsString('SESSION_DRIVER=cookie', $dockerfile);
 
         foreach (['pdo_pgsql', 'gd', 'zip'] as $extension) {
             $this->assertStringContainsString($extension, $dockerfile);

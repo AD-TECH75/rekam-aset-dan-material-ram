@@ -7,9 +7,14 @@
 @stop
 
 @section('page_content')
+@php
+    $showActions = $mutasi->contains(
+        fn($item) => auth()->user()->can('update', $item) || auth()->user()->can('delete', $item)
+    );
+@endphp
 <div class="card card-outline card-primary">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-filter"></i> Filter Riwayat</h3>
+        <h3 class="card-title"><i class="bi bi-funnel"></i> Filter Riwayat</h3>
     </div>
     <form action="{{ route('mutasi.index') }}" method="get">
         <div class="card-body">
@@ -56,7 +61,7 @@
             </div>
         </div>
         <div class="card-footer">
-            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Terapkan</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Terapkan</button>
             <a href="{{ route('mutasi.index') }}" class="btn btn-default">Reset</a>
         </div>
     </form>
@@ -68,15 +73,15 @@
         <div class="card-tools">
             @can('export')
                 <a href="{{ route('export.riwayat.csv', $filters) }}" class="btn btn-success btn-sm">
-                    <i class="fas fa-file-csv"></i> CSV
+                    <i class="bi bi-filetype-csv"></i> CSV
                 </a>
                 <a href="{{ route('export.riwayat.pdf', $filters) }}" class="btn btn-danger btn-sm">
-                    <i class="fas fa-file-pdf"></i> PDF
+                    <i class="bi bi-filetype-pdf"></i> PDF
                 </a>
             @endcan
             @can('create', App\Models\MutasiStok::class)
                 <a href="{{ route('mutasi.create') }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Tambah Transaksi
+                    <i class="bi bi-plus"></i> Tambah Transaksi
                 </a>
             @endcan
         </div>
@@ -92,7 +97,9 @@
                     <th>Jenis</th>
                     <th class="text-right">Jumlah</th>
                     <th>Keperluan</th>
-                    <th style="width: 160px">Aksi</th>
+                    @if ($showActions)
+                        <th class="col-actions" style="width: 160px">Aksi</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -109,27 +116,29 @@
                         </td>
                         <td class="text-right">{{ $item->jumlah }} {{ $item->barang?->satuan }}</td>
                         <td>{{ \Illuminate\Support\Str::limit($item->keperluan, 40) }}</td>
-                        <td>
-                            @can('update', $item)
-                                <a href="{{ route('mutasi.edit', $item) }}" class="btn btn-warning btn-xs">
-                                    <i class="fas fa-edit"></i> Ubah
-                                </a>
-                            @endcan
-                            @can('delete', $item)
-                                <form action="{{ route('mutasi.destroy', $item) }}" method="post" class="d-inline"
-                                    onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-xs">
-                                        <i class="fas fa-trash"></i> Hapus
-                                    </button>
-                                </form>
-                            @endcan
-                        </td>
+                        @if ($showActions)
+                            <td class="col-actions">
+                                @can('update', $item)
+                                    <a href="{{ route('mutasi.edit', $item) }}" class="btn btn-warning btn-xs">
+                                        <i class="bi bi-pencil-square"></i> Ubah
+                                    </a>
+                                @endcan
+                                @can('delete', $item)
+                                    <form action="{{ route('mutasi.destroy', $item) }}" method="post" class="d-inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-xs">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                @endcan
+                            </td>
+                        @endif
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted">Belum ada transaksi.</td>
+                        <td colspan="{{ $showActions ? 7 : 6 }}" class="text-center text-muted">Belum ada transaksi.</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -11,7 +11,7 @@
 
 <div class="card card-outline card-primary">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-filter"></i> Filter Grafik</h3>
+        <h3 class="card-title"><i class="bi bi-funnel"></i> Filter Grafik</h3>
     </div>
     <form action="{{ route('chart.index') }}" method="get">
         <div class="card-body">
@@ -47,7 +47,7 @@
             </div>
         </div>
         <div class="card-footer">
-            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Tampilkan</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tampilkan</button>
             <a href="{{ route('chart.index') }}" class="btn btn-default">Reset</a>
         </div>
     </form>

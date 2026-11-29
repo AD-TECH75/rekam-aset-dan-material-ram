@@ -85,11 +85,11 @@ return [
     |
     */
 
-    'logo' => '<b>Rekam</b>Alat',
+    'logo' => '',
     'logo_img' => 'vendor/adminlte/dist/assets/img/AdminLTELogo.png',
-    'logo_img_class' => 'brand-image opacity-75 shadow',
+    'logo_img_class' => 'brand-image-xl',
     'logo_img_xl' => null,
-    'logo_img_xl_class' => 'brand-image-xs opacity-75',
+    'logo_img_xl_class' => 'brand-image-xs',
     'logo_img_alt' => 'Rekam Alat & Material',
 
     /*
@@ -106,11 +106,11 @@ return [
     */
 
     'auth_logo' => [
-        'enabled' => false,
+        'enabled' => true,
         'img' => [
             'path' => 'vendor/adminlte/dist/assets/img/AdminLTELogo.png',
             'alt' => 'Auth Logo',
-            'class' => '',
+            'class' => 'rounded-circle elevation-2',
             'width' => 50,
             'height' => 50,
         ],
@@ -788,26 +788,26 @@ return [
         ['type' => 'fullscreen-widget', 'topnav_right' => true],
         ['header' => 'MENU UTAMA'],
         [
-            'text' => 'Data Barang',
-            'url' => 'barang',
-            'icon' => 'fas fa-fw fa-boxes',
-            'active' => ['barang', 'barang/*'],
-        ],
-        [
             'text' => 'Beranda',
             'url' => '/',
-            'icon' => 'fas fa-fw fa-home',
+            'icon' => 'bi bi-house',
+        ],
+        [
+            'text' => 'Data Barang',
+            'url' => 'barang',
+            'icon' => 'bi bi-boxes',
+            'active' => ['barang', 'barang/*'],
         ],
         [
             'text' => 'Transaksi Stok',
             'url' => 'mutasi-stok',
-            'icon' => 'fas fa-fw fa-exchange-alt',
+            'icon' => 'bi bi-arrow-left-right',
             'active' => ['mutasi-stok', 'mutasi-stok/*'],
         ],
         [
             'text' => 'Rekapitulasi',
             'url' => 'rekap',
-            'icon' => 'fas fa-fw fa-clipboard-list',
+            'icon' => 'bi bi-clipboard-data',
             'active' => ['rekap'],
         ],
         [
@@ -817,21 +817,21 @@ return [
         [
             'text' => 'Pengguna',
             'url' => 'users',
-            'icon' => 'fas fa-fw fa-users',
+            'icon' => 'bi bi-person',
             'active' => ['users', 'users/*'],
             'can' => 'admin',
         ],
         [
             'text' => 'Data Terhapus',
             'url' => 'trash',
-            'icon' => 'fas fa-fw fa-trash-restore',
+            'icon' => 'bi bi-trash',
             'active' => ['trash', 'trash/*'],
             'can' => 'admin',
         ],
         [
             'text' => 'Grafik Stok',
             'url' => 'grafik',
-            'icon' => 'fas fa-fw fa-chart-line',
+            'icon' => 'bi bi-bar-chart',
             'active' => ['grafik'],
         ],
     ],

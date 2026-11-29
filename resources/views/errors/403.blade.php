@@ -8,7 +8,7 @@
 
 @section('page_content')
     <div class="callout callout-danger">
-        <h5><i class="fas fa-ban"></i> 403</h5>
+        <h5><i class="bi bi-slash-circle"></i> 403</h5>
         <p>Anda tidak memiliki hak akses untuk halaman ini.</p>
         <a href="{{ route('home') }}" class="btn btn-default">Kembali ke Beranda</a>
     </div>

@@ -15,7 +15,7 @@
                 @include('mutasi._form')
             </div>
             <div class="card-footer">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Perubahan</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-floppy"></i> Simpan Perubahan</button>
                 <a href="{{ route('mutasi.index') }}" class="btn btn-default">Batal</a>
             </div>
         </form>

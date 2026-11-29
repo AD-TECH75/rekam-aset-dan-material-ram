@@ -148,7 +148,8 @@ Buka `http://localhost:8000` dan masuk dengan akun Admin tersebut. Akun Teknisi 
 | `DB_CONNECTION` | `pgsql` |
 | `DB_URL` | Connection string Neon, misalnya `postgresql://user:password@host/db?sslmode=require` |
 | `DB_SSLMODE` | `require` |
-| `SESSION_DRIVER`, `CACHE_STORE` | `database` |
+| `SESSION_DRIVER` | `cookie` |
+| `CACHE_STORE` | `database` |
 | `LOG_CHANNEL` | `stderr` di produksi |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dipakai seeder untuk membuat Admin awal |
 

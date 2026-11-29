@@ -15,7 +15,7 @@
                 @include('barang._form')
             </div>
             <div class="card-footer">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Perubahan</button>
+                <button type="submit" class="btn btn-primary"><i class="bi-arrow-counterclockwise"></i> Simpan Perubahan</button>
                 <a href="{{ route('barang.index') }}" class="btn btn-default">Batal</a>
             </div>
         </form>

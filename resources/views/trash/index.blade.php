@@ -77,7 +77,7 @@
                                 onsubmit="return confirm('Pulihkan data ini?')">
                                 @csrf
                                 <button type="submit" class="btn btn-success btn-xs">
-                                    <i class="fas fa-undo"></i> Pulihkan
+                                    <i class="bi bi-arrow-counterclockwise"></i> Aktifkan
                                 </button>
                             </form>
                         </td>

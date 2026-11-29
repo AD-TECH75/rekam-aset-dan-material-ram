@@ -12,7 +12,7 @@
             <h3 class="card-title">Daftar Akun Aktif</h3>
             <div class="card-tools">
                 <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Tambah Pengguna
+                    <i class="bi bi-plus"></i> Tambah Pengguna
                 </a>
             </div>
         </div>
@@ -42,7 +42,7 @@
                             <td><span class="badge badge-info">{{ $item->role->label() }}</span></td>
                             <td>
                                 <a href="{{ route('users.edit', $item) }}" class="btn btn-warning btn-xs">
-                                    <i class="fas fa-edit"></i> Ubah
+                                    <i class="bi bi-pencil-square"></i> Ubah
                                 </a>
                                 @unless ($item->is(auth()->user()))
                                     <form action="{{ route('users.destroy', $item) }}" method="post" class="d-inline"
@@ -50,7 +50,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-xs">
-                                            <i class="fas fa-user-slash"></i> Nonaktifkan
+                                            <i class="bi bi-person-slash"></i> Nonaktifkan
                                         </button>
                                     </form>
                                 @endunless

@@ -44,7 +44,7 @@ ENV PORT=80 \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     CACHE_STORE=database \
-    SESSION_DRIVER=database \
+    SESSION_DRIVER=cookie  \
     QUEUE_CONNECTION=sync
 
 USER www-data

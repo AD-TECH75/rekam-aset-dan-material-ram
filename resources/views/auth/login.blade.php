@@ -34,7 +34,7 @@
     </div>
 
     <button type="submit" class="btn btn-primary btn-block">
-        <span class="fas fa-sign-in-alt"></span> Masuk
+        <span class="bi bi-box-arrow-in-right"></span> Masuk
     </button>
 </form>
 @stop
