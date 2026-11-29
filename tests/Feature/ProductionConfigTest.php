@@ -66,4 +66,11 @@ class ProductionConfigTest extends TestCase
             $this->assertStringContainsString($entry, $ignore);
         }
     }
+
+    public function test_pgsql_connection_uses_emulated_prepares_for_neon_pooler(): void
+    {
+        $options = config('database.connections.pgsql.options');
+
+        $this->assertTrue($options[\PDO::ATTR_EMULATE_PREPARES] ?? false);
+    }
 }
