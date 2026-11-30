@@ -16,11 +16,10 @@
         <div class="small-box bg-primary">
             <div class="inner">
                 <h3>{{ $jumlahBarang }}</h3>
-                <p>Jenis Barang</p>
+                <p><i class="bi bi-box-seam me-1"></i>Jenis Barang</p>
             </div>
-            <div class="icon"><i class="bi bi-box-seam"></i></div>
             <a href="{{ route('barang.index') }}" class="small-box-footer">
-                Lihat data barang <i class="bi bi-arrow-right-circle"></i>
+                Lihat data barang <i class="bi bi-arrow-right-circle ms-1"></i>
             </a>
         </div>
     </div>
@@ -29,11 +28,11 @@
         <div class="small-box {{ $lowStock->isEmpty() ? 'bg-success' : 'bg-danger' }}">
             <div class="inner">
                 <h3>{{ $lowStock->count() }}</h3>
-                <p>Di Bawah Stok Minimum</p>
+                <p><i class="bi bi-exclamation-triangle me-1"></i>Di Bawah Stok Minimum</p>
             </div>
-            <div class="icon"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="icon"></div>
             <a href="{{ route('rekap.index') }}" class="small-box-footer">
-                Lihat rekapitulasi <i class="bi bi-arrow-right-circle"></i>
+                Lihat rekapitulasi <i class="bi bi-arrow-right-circle ms-1"></i>
             </a>
         </div>
     </div>
@@ -42,15 +41,15 @@
         <div class="small-box bg-success">
             <div class="inner">
                 <h3>{{ $summary['masuk'] }}</h3>
-                <p>Transaksi Masuk ({{ now()->translatedFormat('F Y') }})</p>
+                <p class="mb-0"><i class="bi bi-arrow-down-circle me-1"></i>Transaksi Masuk</p>
+                <p>({{ now()->translatedFormat('F Y') }})</p>
             </div>
-            <div class="icon"><i class="bi bi-arrow-down-circle"></i></div>
             <a href="{{ route('mutasi.index', [
     'jenis_mutasi' => 'Masuk',
     'tanggal_dari' => now()->startOfMonth()->toDateString(),
     'tanggal_sampai' => now()->endOfMonth()->toDateString(),
 ]) }}" class="small-box-footer">
-                Lihat transaksi <i class="bi bi-arrow-right-circle"></i>
+                Lihat transaksi <i class="bi bi-arrow-right-circle ms-1"></i>
             </a>
         </div>
     </div>
@@ -59,9 +58,9 @@
         <div class="small-box bg-danger">
             <div class="inner">
                 <h3>{{ $summary['keluar'] }}</h3>
-                <p>Transaksi Keluar ({{ now()->translatedFormat('F Y') }})</p>
+                <p class="mb-0"><i class="bi bi-arrow-up-circle me-1"></i>Transaksi Keluar</p>
+                <p>({{ now()->translatedFormat('F Y') }})</p>
             </div>
-            <div class="icon"><i class="bi bi-arrow-up-circle"></i></div>
             <a href="{{ route('mutasi.index', [
     'jenis_mutasi' => 'Keluar',
     'tanggal_dari' => now()->startOfMonth()->toDateString(),
