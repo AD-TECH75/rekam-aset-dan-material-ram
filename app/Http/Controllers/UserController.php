@@ -82,4 +82,12 @@ class UserController extends Controller
         return redirect()->route('users.index')
             ->with('success', 'Pengguna berhasil dinonaktifkan.');
     }
+
+    public function resetAvatar(User $user): RedirectResponse
+    {
+        $user->forceFill(['avatar_url' => null])->save();
+
+        return redirect()->route('users.index')
+            ->with('success', "Foto profil {$user->name} dikembalikan ke bawaan.");
+    }
 }

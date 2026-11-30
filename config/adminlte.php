@@ -833,6 +833,13 @@ return [
             'icon' => 'bi bi-bar-chart',
             'active' => ['grafik'],
         ],
+        ['header' => 'AKUN'],
+        [
+            'text' => 'Pengaturan',
+            'url' => 'pengaturan',
+            'icon' => 'bi bi-gear',
+            'active' => ['pengaturan', 'pengaturan/*'],
+        ],
     ],
 
     /*

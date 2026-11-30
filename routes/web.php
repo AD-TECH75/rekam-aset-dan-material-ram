@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\MutasiStokController;
 use App\Http\Controllers\RekapController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use App\Models\Barang;
@@ -32,6 +33,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/riwayat/pdf', 'riwayatPdf')->name('riwayat.pdf');
     });
 
+    Route::prefix('pengaturan')->name('settings.')->controller(SettingsController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::put('/profil', 'updateProfile')->name('profile.update');
+        Route::put('/email', 'updateEmail')->middleware('throttle:10,1')->name('email.update');
+        Route::put('/kata-sandi', 'updatePassword')->middleware('throttle:10,1')->name('password.update');
+        Route::delete('/foto', 'resetAvatar')->name('avatar.reset');
+    });
+
     Route::prefix('barang')->name('barang.')->controller(BarangController::class)->group(function () {
         Route::get('/', 'index')->name('index');
 
@@ -52,6 +61,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
+        Route::patch('/users/{user}/avatar/reset', [UserController::class, 'resetAvatar'])->name('users.avatar.reset');
 
         Route::get('/trash/{type?}', [TrashController::class, 'index'])
             ->whereIn('type', ['barang', 'mutasi', 'users'])
