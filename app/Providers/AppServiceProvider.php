@@ -4,11 +4,12 @@ namespace App\Providers;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\View\Composers\NavbarComposer;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
-
+use Illuminate\Support\Facades\View;
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -32,5 +33,6 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
+        View::composer('layouts.app', NavbarComposer::class);
     }
 }

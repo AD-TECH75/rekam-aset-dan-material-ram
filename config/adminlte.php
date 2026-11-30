@@ -46,7 +46,7 @@ return [
     */
 
     'title' => 'Rekam Alat & Material',
-    'title_prefix' => '',
+    'title_prefix' => 'RAM - ',
     'title_postfix' => '',
 
     /*
@@ -175,7 +175,7 @@ return [
     |
     */
 
-    'usermenu_enabled' => true,
+    'usermenu_enabled' => false,
     'usermenu_header' => false,
     'usermenu_header_class' => 'bg-primary',
     'usermenu_image' => false,
@@ -785,7 +785,6 @@ return [
     */
 
     'menu' => [
-        ['type' => 'fullscreen-widget', 'topnav_right' => true],
         ['header' => 'MENU UTAMA'],
         [
             'text' => 'Beranda',

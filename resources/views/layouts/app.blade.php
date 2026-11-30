@@ -1,16 +1,70 @@
 @extends('adminlte::page')
 
-@section('content_header')
-@yield('page_header')
+@section('content_top_nav_left')
+<li class="nav-item d-flex align-items-center ms-2">
+    <span class="text-body-secondary d-none d-md-inline me-1">RAM /</span>
+    <span class="page-location fw-semibold">@yield('title')</span>
+</li>
+@stop
+
+{{-- Urutan tampil dari kiri ke kanan = urutan tiga @include di bawah --}}
+@section('content_top_nav_right')
+@auth
+    @include('partials.navbar.notifications')
+    @include('partials.navbar.theme-toggle')
+    @include('partials.navbar.account')
+@endauth
 @stop
 
 @section('content')
+<style>
+    .avatar-circle {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 50%;
+        color: #fff;
+        font-weight: 600;
+        line-height: 1;
+        overflow: hidden;
+        user-select: none;
+    }
+
+    .avatar-circle img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .account-dropdown {
+        min-width: 280px;
+    }
+
+    .notif-dropdown {
+        width: 340px;
+        max-width: 92vw;
+    }
+
+    .notif-scroll {
+        max-height: 360px;
+        overflow-y: auto;
+    }
+
+    .page-location {
+        font-size: 1.05rem;
+    }
+</style>
+<script>
+    document.querySelector('.app-sidebar')
+        ?.setAttribute('data-bs-theme', document.documentElement.getAttribute('data-bs-theme') || 'light');
+</script>
+
 @include('partials.flash')
 @yield('page_content')
-@stop
-
-@section('css')
-@stack('styles')
 @stop
 
 @section('js')
@@ -19,47 +73,4 @@
 
 @section('footer')
 <strong>Inventaris Barang Habis Pakai Lab Komputer</strong> &copy; {{ date('Y') }}
-@stop
-
-@section('content_top_nav_right')
-@auth
-    <li class="nav-item">
-        <button type="button" id="theme-toggle" class="nav-link btn btn-link" aria-label="Ganti tema" title="Ganti tema">
-            <i class="bi bi-moon-stars-fill"></i>
-        </button>
-        <script>
-            (() => {
-                const KEY = 'lte-theme';
-                const root = document.documentElement;
-                const button = document.getElementById('theme-toggle');
-                const icon = button.querySelector('i');
-
-                const current = () => (root.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light');
-
-                const apply = (mode) => {
-                    root.setAttribute('data-bs-theme', mode);
-                    root.style.colorScheme = mode;
-                    icon.className = mode === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
-                    button.title = mode === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap';
-                };
-
-                apply(current());
-
-                button.addEventListener('click', () => {
-                    const next = current() === 'dark' ? 'light' : 'dark';
-                    try { localStorage.setItem(KEY, next); } catch (e) { }
-                    apply(next);
-                });
-            })();
-        </script>
-    </li>
-    <li class="nav-item">
-        @csrf
-        <form action="{{ route('logout') }}" method="POST" class="d-inline">
-            <button type="submit" class="btn btn-link nav-link">
-                <i class="bi bi-box-arrow-right"></i> Keluar
-            </button>
-        </form>
-    </li>
-@endauth
 @stop
