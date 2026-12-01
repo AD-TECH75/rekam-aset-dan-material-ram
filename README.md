@@ -33,6 +33,7 @@
 - **Rekapitulasi**: Total Masuk, Total Keluar, dan Sisa Stok per barang, lengkap dengan baris total.
 - **Filter riwayat**: berdasarkan barang, jenis mutasi, dan rentang tanggal.
 - **Dashboard dan stok minimum**: ringkasan bulan berjalan, transaksi terbaru, dan penanda merah untuk barang di bawah stok minimum.
+- **Email peringatan stok minimum untuk Teknisi**: saat transaksi membuat sisa stok barang melintas ke bawah stok minimum, email peringatan dikirim otomatis ke seluruh akun Teknisi aktif (via Resend, dapat dimatikan lewat `LOW_STOCK_MAIL_ENABLED`).
 - **Grafik pergerakan stok**: tren masuk dan keluar per bulan (6 atau 12 bulan) dengan Chart.js.
 - **Manajemen pengguna**: Admin membuat, mengubah, dan menonaktifkan akun.
 - **Data terhapus dan restore**: barang, transaksi, dan pengguna yang dihapus dapat dipulihkan oleh Admin.
@@ -156,8 +157,9 @@ Buka `http://localhost:8000` dan masuk dengan akun Admin tersebut. Akun Teknisi 
 | `MAIL_MAILER` | `log` di lokal (aman tanpa kirim email); `resend` untuk mengirim email lewat Resend |
 | `RESEND_API_KEY` | API key Resend (wajib diisi saat `MAIL_MAILER=resend`, jangan disimpan di repositori) |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Alamat pengirim (misalnya `onboarding@resend.dev` atau domain terverifikasi) dan nama pengirim (`"${APP_NAME}"`) |
+| `LOW_STOCK_MAIL_ENABLED` | `true` untuk mengaktifkan email peringatan stok minimum bagi Teknisi (`false` untuk menonaktifkan jika pengirim belum terverifikasi) |
 
-> **Catatan Resend:** Pengirim bawaan `onboarding@resend.dev` hanya bisa mengirim email ke alamat pemilik akun Resend. Untuk mengirim tautan reset kata sandi ke pengguna lain, verifikasi domain pengirim di dashboard Resend dan gunakan alamat dari domain tersebut pada `MAIL_FROM_ADDRESS`.
+> **Catatan Resend:** Pengirim bawaan `onboarding@resend.dev` hanya bisa mengirim email ke alamat pemilik akun Resend. Untuk mengirim tautan reset kata sandi maupun email peringatan stok minimum ke Teknisi atau penerima lain, verifikasi domain pengirim di dashboard Resend dan gunakan alamat dari domain tersebut pada `MAIL_FROM_ADDRESS`.
 
 Jangan pernah meng-commit `.env`. Gunakan `.env.example` sebagai acuan.
 

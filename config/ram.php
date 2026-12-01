@@ -6,4 +6,5 @@ return [
         'email' => env('ADMIN_EMAIL'),
         'password' => env('ADMIN_PASSWORD'),
     ],
+    'low_stock_mail' => env('LOW_STOCK_MAIL_ENABLED', true),
 ];
