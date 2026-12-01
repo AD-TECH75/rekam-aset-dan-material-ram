@@ -27,13 +27,13 @@
 ## Fitur
 
 - **Autentikasi dan peran**: login wajib untuk semua halaman, tiga peran (Admin, Teknisi, Viewer), pembatasan akses dijaga di server.
-- **Lupa kata sandi lewat email (Resend)**: pengguna aktif dapat meminta tautan atur ulang kata sandi via email (berlaku 60 menit, sekali pakai).
+- **Lupa kata sandi lewat email (Mailtrap / SMTP)**: pengguna aktif dapat meminta tautan atur ulang kata sandi via email (berlaku 60 menit, sekali pakai).
 - **Master barang**: tambah, ubah, dan hapus barang beserta satuan dan stok minimum.
 - **Transaksi mutasi stok**: catat barang masuk dan keluar dengan validasi jumlah dan sisa stok.
 - **Rekapitulasi**: Total Masuk, Total Keluar, dan Sisa Stok per barang, lengkap dengan baris total.
 - **Filter riwayat**: berdasarkan barang, jenis mutasi, dan rentang tanggal.
 - **Dashboard dan stok minimum**: ringkasan bulan berjalan, transaksi terbaru, dan penanda merah untuk barang di bawah stok minimum.
-- **Email peringatan stok minimum untuk Teknisi**: saat transaksi membuat sisa stok barang melintas ke bawah stok minimum, email peringatan dikirim otomatis ke seluruh akun Teknisi aktif (via Resend, dapat dimatikan lewat `LOW_STOCK_MAIL_ENABLED`).
+- **Email peringatan stok minimum untuk Teknisi**: saat transaksi membuat sisa stok barang melintas ke bawah stok minimum, email peringatan dikirim otomatis ke seluruh akun Teknisi aktif (via Mailtrap SMTP / `LowStockAlertMail`, dapat dimatikan lewat `LOW_STOCK_MAIL_ENABLED`).
 - **Grafik pergerakan stok**: tren masuk dan keluar per bulan (6 atau 12 bulan) dengan Chart.js.
 - **Manajemen pengguna**: Admin membuat, mengubah, dan menonaktifkan akun.
 - **Data terhapus dan restore**: barang, transaksi, dan pengguna yang dihapus dapat dipulihkan oleh Admin.
@@ -154,12 +154,13 @@ Buka `http://localhost:8000` dan masuk dengan akun Admin tersebut. Akun Teknisi 
 | `CACHE_STORE` | `database` |
 | `LOG_CHANNEL` | `stderr` di produksi |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dipakai seeder untuk membuat Admin awal |
-| `MAIL_MAILER` | `log` di lokal (aman tanpa kirim email); `resend` untuk mengirim email lewat Resend |
-| `RESEND_API_KEY` | API key Resend (wajib diisi saat `MAIL_MAILER=resend`, jangan disimpan di repositori) |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Alamat pengirim (misalnya `onboarding@resend.dev` atau domain terverifikasi) dan nama pengirim (`"${APP_NAME}"`) |
-| `LOW_STOCK_MAIL_ENABLED` | `true` untuk mengaktifkan email peringatan stok minimum bagi Teknisi (`false` untuk menonaktifkan jika pengirim belum terverifikasi) |
+| `MAIL_MAILER` | `smtp` untuk Mailtrap SMTP (atau `log` di lokal jika tidak ingin mengirim email) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` | Host SMTP (`sandbox.smtp.mailtrap.io`), port (`2525`), dan enkripsi (`tls`) |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Kredensial SMTP Mailtrap (isi di `.env`, jangan disimpan di repositori) |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Alamat pengirim (misalnya `no-reply@ram.test`) dan nama pengirim (`"${APP_NAME}"`) |
+| `LOW_STOCK_MAIL_ENABLED` | `true` untuk mengaktifkan email peringatan stok minimum bagi Teknisi (`false` untuk menonaktifkan) |
 
-> **Catatan Resend:** Pengirim bawaan `onboarding@resend.dev` hanya bisa mengirim email ke alamat pemilik akun Resend. Untuk mengirim tautan reset kata sandi maupun email peringatan stok minimum ke Teknisi atau penerima lain, verifikasi domain pengirim di dashboard Resend dan gunakan alamat dari domain tersebut pada `MAIL_FROM_ADDRESS`.
+> **Catatan Mailtrap:** Isi `MAIL_USERNAME` dan `MAIL_PASSWORD` dari halaman Inbox/Testing SMTP di akun Mailtrap Anda pada file `.env`. Untuk menguji pengiriman email dari terminal, jalankan `php artisan mail:test tujuan@example.test`.
 
 Jangan pernah meng-commit `.env`. Gunakan `.env.example` sebagai acuan.
 

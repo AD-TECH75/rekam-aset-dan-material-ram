@@ -358,7 +358,7 @@ class PasswordResetTest extends TestCase
     {
         Password::shouldReceive('sendResetLink')
             ->once()
-            ->andThrow(new RuntimeException('Resend API menolak permintaan'));
+            ->andThrow(new RuntimeException('SMTP Mailtrap menolak permintaan'));
 
         $response = $this->post(route('password.email'), [
             'email' => 'pengguna@example.test',
@@ -368,16 +368,20 @@ class PasswordResetTest extends TestCase
             ->assertSessionHas('success', self::GENERIC_MESSAGE);
     }
 
-    public function test_password_reset_and_resend_configuration_and_env_example_are_safe(): void
+    public function test_password_reset_and_mailtrap_configuration_and_env_example_are_safe(): void
     {
         $this->assertSame(60, config('auth.passwords.users.expire'));
-        $this->assertSame('resend', config('mail.mailers.resend.transport'));
-        $this->assertArrayHasKey('key', config('services.resend'));
+        $this->assertSame('smtp', config('mail.mailers.smtp.transport'));
+        $this->assertNotNull(config('mail.mailers.smtp.host'));
 
         $example = file_get_contents(base_path('.env.example'));
 
-        $this->assertStringContainsString('MAIL_MAILER=log', $example);
-        $this->assertStringContainsString('RESEND_API_KEY=', $example);
+        $this->assertStringContainsString('MAIL_MAILER=smtp', $example);
+        $this->assertStringContainsString('MAIL_HOST=sandbox.smtp.mailtrap.io', $example);
+        $this->assertStringContainsString('MAIL_PORT=2525', $example);
+        $this->assertStringContainsString('MAIL_ENCRYPTION=tls', $example);
+        $this->assertMatchesRegularExpression('/^MAIL_USERNAME=\s*$/m', $example);
+        $this->assertMatchesRegularExpression('/^MAIL_PASSWORD=\s*$/m', $example);
         $this->assertDoesNotMatchRegularExpression('/re_[A-Za-z0-9]{10,}/', $example);
     }
 }
