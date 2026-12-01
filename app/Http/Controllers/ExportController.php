@@ -71,6 +71,10 @@ class ExportController extends Controller
     {
         $lines = [];
 
+        if (! empty($filters['search'])) {
+            $lines[] = 'Pencarian: '.$filters['search'];
+        }
+
         if (! empty($filters['id_barang'])) {
             $barang = Barang::find($filters['id_barang']);
             $lines[] = 'Barang: '.$barang->kode_barang.' - '.$barang->nama_barang;

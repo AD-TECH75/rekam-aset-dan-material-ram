@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Enums\JenisMutasi;
+use App\Http\Requests\BarangFilterRequest;
+use App\Models\Concerns\HasLikeSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Barang extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasLikeSearch, SoftDeletes;
 
     protected $table = 'barang';
 
@@ -48,5 +51,36 @@ class Barang extends Model
             ->first();
 
         return (int) $totals->total_masuk - (int) $totals->total_keluar;
+    }
+
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        if ($search !== '') {
+            $pattern = $this->makeLikePattern($search);
+
+            $query->where(function (Builder $sub) use ($pattern): void {
+                $this->whereLikeColumn($sub, 'kode_barang', $pattern, 'and');
+                $this->whereLikeColumn($sub, 'nama_barang', $pattern);
+                $this->whereLikeColumn($sub, 'satuan', $pattern);
+            });
+        }
+
+        return $query;
+    }
+
+    public function scopeSort(Builder $query, array $filters): Builder
+    {
+        $sort = $filters['sort'] ?? 'kode_barang';
+        if (! in_array($sort, BarangFilterRequest::SORTABLE_COLUMNS, true)) {
+            $sort = 'kode_barang';
+        }
+
+        $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
+        return $query
+            ->orderBy($sort, $direction)
+            ->orderBy('id', $direction);
     }
 }

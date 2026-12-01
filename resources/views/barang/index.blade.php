@@ -12,6 +12,52 @@
         fn($item) => auth()->user()->can('update', $item) || auth()->user()->can('delete', $item)
     );
 @endphp
+<div class="card card-outline card-primary">
+    <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-search"></i> Pencarian &amp; Pengurutan</h3>
+    </div>
+    <form action="{{ route('barang.index') }}" method="get">
+        <div class="card-body">
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label for="f_search">Cari Barang</label>
+                    <input type="text" id="f_search" name="search" class="form-control" value="{{ $filters['search'] ?? '' }}" placeholder="Cari kode, nama, atau satuan barang...">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="f_sort">Urutkan</label>
+                    <select id="f_sort" name="sort" class="form-control">
+                        <option value="kode_barang" @selected(($filters['sort'] ?? 'kode_barang') === 'kode_barang')>Kode Barang</option>
+                        <option value="nama_barang" @selected(($filters['sort'] ?? null) === 'nama_barang')>Nama Barang</option>
+                        <option value="satuan" @selected(($filters['sort'] ?? null) === 'satuan')>Satuan</option>
+                        <option value="stok_minimum" @selected(($filters['sort'] ?? null) === 'stok_minimum')>Stok Minimum</option>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="f_direction">Arah</label>
+                    <select id="f_direction" name="direction" class="form-control">
+                        <option value="asc" @selected(($filters['direction'] ?? 'asc') === 'asc')>Menaik (A-Z / Terkecil)</option>
+                        <option value="desc" @selected(($filters['direction'] ?? null) === 'desc')>Menurun (Z-A / Terbesar)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Terapkan</button>
+            <a href="{{ route('barang.index') }}" class="btn btn-default">Reset</a>
+        </div>
+    </form>
+</div>
+
 <div class="card">
     <div class="card-header">
         <h3 class="card-title">Daftar Barang Habis Pakai</h3>
@@ -29,10 +75,10 @@
             <thead>
                 <tr>
                     <th style="width: 60px">No</th>
-                    <th>Kode</th>
-                    <th>Nama Barang</th>
-                    <th>Satuan</th>
-                    <th class="text-right">Stok Minimum</th>
+                    @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'kode_barang', 'label' => 'Kode', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc'])
+                    @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'nama_barang', 'label' => 'Nama Barang', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc'])
+                    @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'satuan', 'label' => 'Satuan', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc'])
+                    @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'stok_minimum', 'label' => 'Stok Minimum', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc', 'class' => 'text-right'])
                     @if ($showActions)
                         <th class="col-actions" style="width: 160px">Aksi</th>
                     @endif

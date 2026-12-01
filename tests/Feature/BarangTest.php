@@ -253,4 +253,94 @@ class BarangTest extends TestCase
             ->assertSee('Spidol Baru')
             ->assertDontSee('Spidol Lama');
     }
+
+    // ---------- Pencarian dan pengurutan ----------
+
+    public function test_barang_can_be_searched_by_kode_nama_and_satuan(): void
+    {
+        Barang::factory()->create(['kode_barang' => 'KRT-01', 'nama_barang' => 'Kertas A4', 'satuan' => 'rim']);
+        Barang::factory()->create(['kode_barang' => 'TNT-02', 'nama_barang' => 'Tinta Hitam', 'satuan' => 'botol']);
+        Barang::factory()->create(['kode_barang' => 'KBL-03', 'nama_barang' => 'Kabel 100% Tembaga', 'satuan' => 'meter']);
+        Barang::factory()->create(['kode_barang' => 'KRT-99', 'nama_barang' => 'Kertas Terhapus', 'satuan' => 'rim'])->delete();
+
+        $viewer = User::factory()->viewer()->create();
+
+        $this->actingAs($viewer)
+            ->get(route('barang.index', ['search' => 'tinta']))
+            ->assertOk()
+            ->assertSee('Tinta Hitam')
+            ->assertDontSee('Kertas A4');
+
+        $this->actingAs($viewer)
+            ->get(route('barang.index', ['search' => 'krt-01']))
+            ->assertOk()
+            ->assertSee('Kertas A4')
+            ->assertDontSee('Kertas Terhapus')
+            ->assertDontSee('Tinta Hitam');
+
+        $this->actingAs($viewer)
+            ->get(route('barang.index', ['search' => 'botol']))
+            ->assertOk()
+            ->assertSee('Tinta Hitam')
+            ->assertDontSee('Kertas A4');
+
+        // Wildcard % tidak dianggap match semua
+        $this->actingAs($viewer)
+            ->get(route('barang.index', ['search' => '100%']))
+            ->assertOk()
+            ->assertSee('Kabel 100% Tembaga')
+            ->assertDontSee('Kertas A4')
+            ->assertDontSee('Tinta Hitam');
+    }
+
+    public function test_barang_can_be_sorted_by_allowed_columns_and_directions(): void
+    {
+        Barang::factory()->create(['kode_barang' => 'BRG-B', 'nama_barang' => 'Mouse', 'satuan' => 'unit', 'stok_minimum' => 10]);
+        Barang::factory()->create(['kode_barang' => 'BRG-A', 'nama_barang' => 'Adaptor', 'satuan' => 'buah', 'stok_minimum' => 2]);
+        Barang::factory()->create(['kode_barang' => 'BRG-C', 'nama_barang' => 'Kabel', 'satuan' => 'roll', 'stok_minimum' => 25]);
+
+        $viewer = User::factory()->viewer()->create();
+
+        $codes = fn (array $query) => $this->actingAs($viewer)
+            ->get(route('barang.index', $query))
+            ->assertOk()
+            ->viewData('barang')
+            ->getCollection()
+            ->pluck('kode_barang')
+            ->all();
+
+        $this->assertSame(['BRG-A', 'BRG-B', 'BRG-C'], $codes([]));
+        $this->assertSame(['BRG-C', 'BRG-B', 'BRG-A'], $codes(['sort' => 'kode_barang', 'direction' => 'desc']));
+        $this->assertSame(['BRG-A', 'BRG-C', 'BRG-B'], $codes(['sort' => 'nama_barang', 'direction' => 'asc']));
+        $this->assertSame(['BRG-C', 'BRG-B', 'BRG-A'], $codes(['sort' => 'stok_minimum', 'direction' => 'desc']));
+        $this->assertSame(['BRG-A', 'BRG-C', 'BRG-B'], $codes(['sort' => 'satuan', 'direction' => 'asc']));
+    }
+
+    public function test_barang_invalid_sort_or_direction_redirects_with_indonesian_error(): void
+    {
+        $viewer = User::factory()->viewer()->create();
+
+        $this->actingAs($viewer)
+            ->get(route('barang.index', ['sort' => 'kolom_palsu']))
+            ->assertRedirect(route('barang.index'))
+            ->assertSessionHasErrors(['sort' => 'Kolom pengurutan barang tidak valid.']);
+
+        $this->actingAs($viewer)
+            ->get(route('barang.index', ['direction' => 'acak']))
+            ->assertRedirect(route('barang.index'))
+            ->assertSessionHasErrors(['direction' => 'Arah pengurutan tidak valid.']);
+    }
+
+    public function test_barang_pagination_keeps_search_and_sort_query_string(): void
+    {
+        Barang::factory()->count(12)->create(['satuan' => 'pcs']);
+
+        $this->actingAs(User::factory()->viewer()->create())
+            ->get(route('barang.index', ['search' => 'pcs', 'sort' => 'nama_barang', 'direction' => 'desc']))
+            ->assertOk()
+            ->assertSee('page=2')
+            ->assertSee('search=pcs')
+            ->assertSee('sort=nama_barang')
+            ->assertSee('direction=desc');
+    }
 }

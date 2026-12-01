@@ -22,8 +22,7 @@ class MutasiStokController extends Controller
         $mutasi = MutasiStok::query()
             ->filter($filters)
             ->with(['barang' => fn ($query) => $query->withTrashed()])
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id')
+            ->sort($filters)
             ->paginate(15)
             ->withQueryString();
 

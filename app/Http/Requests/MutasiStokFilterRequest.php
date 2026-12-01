@@ -11,6 +11,13 @@ class MutasiStokFilterRequest extends FormRequest
 {
     protected $redirectRoute = 'mutasi.index';
 
+    public const SORTABLE_COLUMNS = [
+        'tanggal',
+        'barang',
+        'jenis_mutasi',
+        'jumlah',
+    ];
+
     public function authorize(): bool
     {
         return true;
@@ -32,6 +39,9 @@ class MutasiStokFilterRequest extends FormRequest
             'jenis_mutasi' => ['nullable', Rule::enum(JenisMutasi::class)],
             'tanggal_dari' => ['nullable', 'date_format:Y-m-d'],
             'tanggal_sampai' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:tanggal_dari'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(self::SORTABLE_COLUMNS)],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
         ];
     }
 
@@ -44,6 +54,10 @@ class MutasiStokFilterRequest extends FormRequest
             'tanggal_dari.date_format' => 'Format tanggal awal tidak valid.',
             'tanggal_sampai.date_format' => 'Format tanggal akhir tidak valid.',
             'tanggal_sampai.after_or_equal' => 'Tanggal akhir tidak boleh lebih awal dari tanggal awal.',
+            'search.string' => 'Kata kunci pencarian tidak valid.',
+            'search.max' => 'Kata kunci pencarian maksimal :max karakter.',
+            'sort.in' => 'Kolom pengurutan transaksi tidak valid.',
+            'direction.in' => 'Arah pengurutan tidak valid.',
         ];
     }
 }

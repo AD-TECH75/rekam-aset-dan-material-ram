@@ -59,6 +59,29 @@
                         value="{{ $filters['tanggal_sampai'] ?? '' }}">
                 </div>
             </div>
+
+            <div class="row mt-2">
+                <div class="col-md-6 form-group">
+                    <label for="f_search">Cari Transaksi</label>
+                    <input type="text" id="f_search" name="search" class="form-control" value="{{ $filters['search'] ?? '' }}" placeholder="Cari keperluan, kode, atau nama barang...">
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="f_sort">Urutkan</label>
+                    <select id="f_sort" name="sort" class="form-control">
+                        <option value="tanggal" @selected(($filters['sort'] ?? 'tanggal') === 'tanggal')>Tanggal</option>
+                        <option value="barang" @selected(($filters['sort'] ?? null) === 'barang')>Barang</option>
+                        <option value="jenis_mutasi" @selected(($filters['sort'] ?? null) === 'jenis_mutasi')>Jenis</option>
+                        <option value="jumlah" @selected(($filters['sort'] ?? null) === 'jumlah')>Jumlah</option>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="f_direction">Arah</label>
+                    <select id="f_direction" name="direction" class="form-control">
+                        <option value="desc" @selected(($filters['direction'] ?? 'desc') === 'desc')>Menurun (Terbaru / Z-A)</option>
+                        <option value="asc" @selected(($filters['direction'] ?? null) === 'asc')>Menaik (Terlama / A-Z)</option>
+                    </select>
+                </div>
+            </div>
         </div>
         <div class="card-footer">
             <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Terapkan</button>
@@ -92,10 +115,10 @@
             <thead>
                 <tr>
                     <th style="width: 60px">No</th>
-                    <th>Tanggal</th>
-                    <th>Barang</th>
-                    <th>Jenis</th>
-                    <th class="text-right">Jumlah</th>
+                    @include('partials.sortable-th', ['route' => 'mutasi.index', 'column' => 'tanggal', 'label' => 'Tanggal', 'filters' => $filters, 'defaultSort' => 'tanggal', 'defaultDirection' => 'desc'])
+                    @include('partials.sortable-th', ['route' => 'mutasi.index', 'column' => 'barang', 'label' => 'Barang', 'filters' => $filters, 'defaultSort' => 'tanggal', 'defaultDirection' => 'desc'])
+                    @include('partials.sortable-th', ['route' => 'mutasi.index', 'column' => 'jenis_mutasi', 'label' => 'Jenis', 'filters' => $filters, 'defaultSort' => 'tanggal', 'defaultDirection' => 'desc'])
+                    @include('partials.sortable-th', ['route' => 'mutasi.index', 'column' => 'jumlah', 'label' => 'Jumlah', 'filters' => $filters, 'defaultSort' => 'tanggal', 'defaultDirection' => 'desc', 'class' => 'text-right'])
                     <th>Keperluan</th>
                     @if ($showActions)
                         <th class="col-actions" style="width: 160px">Aksi</th>

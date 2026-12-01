@@ -154,4 +154,91 @@ class MutasiStokFilterTest extends TestCase
             ->assertSee('page=2')
             ->assertSee('id_barang='.$this->a->id);
     }
+
+    public function test_search_matches_keperluan_and_barang_kode_or_nama(): void
+    {
+        $this->assertSame(['A-keluar-tengah'], $this->filteredKeperluan(['search' => 'tengah']));
+        $this->assertSame(['B-masuk-akhir'], $this->filteredKeperluan(['search' => 'b-1']));
+        $this->assertSame(['A-keluar-tengah', 'A-masuk-awal'], $this->filteredKeperluan(['search' => $this->a->nama_barang]));
+    }
+
+    public function test_sort_orders_transactions_by_tanggal_jenis_jumlah_and_barang(): void
+    {
+        $viewer = User::factory()->viewer()->create();
+
+        $ordered = fn (array $query) => $this->actingAs($viewer)
+            ->get(route('mutasi.index', $query))
+            ->assertOk()
+            ->viewData('mutasi')
+            ->getCollection()
+            ->pluck('keperluan')
+            ->all();
+
+        // Default: tanggal desc
+        $this->assertSame(['B-masuk-akhir', 'A-keluar-tengah', 'A-masuk-awal'], $ordered([]));
+
+        // Tanggal asc
+        $this->assertSame(['A-masuk-awal', 'A-keluar-tengah', 'B-masuk-akhir'], $ordered(['sort' => 'tanggal', 'direction' => 'asc']));
+
+        // Jenis asc (Keluar < Masuk)
+        $this->assertSame(['A-keluar-tengah', 'B-masuk-akhir', 'A-masuk-awal'], $ordered(['sort' => 'jenis_mutasi', 'direction' => 'asc']));
+
+        // Barang by nama_barang asc/desc
+        $this->a->update(['nama_barang' => 'Alpha']);
+        $this->b->update(['nama_barang' => 'Zulu']);
+        $this->assertSame(['A-keluar-tengah', 'A-masuk-awal', 'B-masuk-akhir'], $ordered(['sort' => 'barang', 'direction' => 'asc']));
+        $this->assertSame(['B-masuk-akhir', 'A-keluar-tengah', 'A-masuk-awal'], $ordered(['sort' => 'barang', 'direction' => 'desc']));
+    }
+
+    public function test_sort_by_jumlah_orders_numerically(): void
+    {
+        $this->make($this->a, 'Masuk', '2026-11-25', 'jumlah-20')->update(['jumlah' => 20]);
+        $this->make($this->a, 'Masuk', '2026-11-26', 'jumlah-5')->update(['jumlah' => 5]);
+
+        $keperluan = $this->actingAs(User::factory()->viewer()->create())
+            ->get(route('mutasi.index', ['sort' => 'jumlah', 'direction' => 'desc']))
+            ->assertOk()
+            ->viewData('mutasi')
+            ->getCollection()
+            ->pluck('keperluan')
+            ->all();
+
+        $this->assertSame('jumlah-20', $keperluan[0]);
+        $this->assertSame('jumlah-5', $keperluan[1]);
+    }
+
+    public function test_invalid_search_sort_or_direction_redirects_with_indonesian_error(): void
+    {
+        $viewer = User::factory()->viewer()->create();
+
+        $this->actingAs($viewer)
+            ->get(route('mutasi.index', ['sort' => 'kolom_palsu']))
+            ->assertRedirect(route('mutasi.index'))
+            ->assertSessionHasErrors(['sort' => 'Kolom pengurutan transaksi tidak valid.']);
+
+        $this->actingAs($viewer)
+            ->get(route('mutasi.index', ['direction' => 'acak']))
+            ->assertRedirect(route('mutasi.index'))
+            ->assertSessionHasErrors(['direction' => 'Arah pengurutan tidak valid.']);
+    }
+
+    public function test_pagination_and_export_links_keep_search_and_sort(): void
+    {
+        MutasiStok::factory()->count(16)->masuk()->create([
+            'id_barang' => $this->a->id,
+            'keperluan' => 'rutin lab',
+        ]);
+
+        $query = ['search' => 'rutin', 'sort' => 'jumlah', 'direction' => 'asc'];
+
+        $this->actingAs(User::factory()->technician()->create())
+            ->get(route('mutasi.index', $query))
+            ->assertOk()
+            ->assertSee('page=2')
+            ->assertSee('search=rutin')
+            ->assertSee('sort=jumlah')
+            ->assertSee('direction=asc')
+            ->assertSee(route('export.riwayat.csv', $query))
+            ->assertSee(route('export.riwayat.pdf', $query));
+    }
 }

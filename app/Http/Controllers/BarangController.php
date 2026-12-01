@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BarangFilterRequest;
 use App\Http\Requests\BarangRequest;
 use App\Models\Barang;
 use Illuminate\Http\RedirectResponse;
@@ -9,13 +10,17 @@ use Illuminate\View\View;
 
 class BarangController extends Controller
 {
-    public function index(): View
+    public function index(BarangFilterRequest $request): View
     {
-        $barang = Barang::query()
-            ->orderBy('kode_barang')
-            ->paginate(10);
+        $filters = $request->validated();
 
-        return view('barang.index', compact('barang'));
+        $barang = Barang::query()
+            ->filter($filters)
+            ->sort($filters)
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('barang.index', compact('barang', 'filters'));
     }
 
     public function create(): View

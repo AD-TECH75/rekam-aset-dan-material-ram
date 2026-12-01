@@ -24,8 +24,7 @@ class MutasiStokExport implements FromCollection, WithCustomCsvSettings, WithHea
         return MutasiStok::query() // otomatis hanya transaksi yang belum soft delete
             ->filter($this->filters)
             ->with(['barang' => fn ($query) => $query->withTrashed()])
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id')
+            ->sort($this->filters)
             ->get();
     }
 
