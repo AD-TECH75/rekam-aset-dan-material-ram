@@ -27,6 +27,7 @@
 ## Fitur
 
 - **Autentikasi dan peran**: login wajib untuk semua halaman, tiga peran (Admin, Teknisi, Viewer), pembatasan akses dijaga di server.
+- **Lupa kata sandi lewat email (Resend)**: pengguna aktif dapat meminta tautan atur ulang kata sandi via email (berlaku 60 menit, sekali pakai).
 - **Master barang**: tambah, ubah, dan hapus barang beserta satuan dan stok minimum.
 - **Transaksi mutasi stok**: catat barang masuk dan keluar dengan validasi jumlah dan sisa stok.
 - **Rekapitulasi**: Total Masuk, Total Keluar, dan Sisa Stok per barang, lengkap dengan baris total.
@@ -152,6 +153,11 @@ Buka `http://localhost:8000` dan masuk dengan akun Admin tersebut. Akun Teknisi 
 | `CACHE_STORE` | `database` |
 | `LOG_CHANNEL` | `stderr` di produksi |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dipakai seeder untuk membuat Admin awal |
+| `MAIL_MAILER` | `log` di lokal (aman tanpa kirim email); `resend` untuk mengirim email lewat Resend |
+| `RESEND_API_KEY` | API key Resend (wajib diisi saat `MAIL_MAILER=resend`, jangan disimpan di repositori) |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Alamat pengirim (misalnya `onboarding@resend.dev` atau domain terverifikasi) dan nama pengirim (`"${APP_NAME}"`) |
+
+> **Catatan Resend:** Pengirim bawaan `onboarding@resend.dev` hanya bisa mengirim email ke alamat pemilik akun Resend. Untuk mengirim tautan reset kata sandi ke pengguna lain, verifikasi domain pengirim di dashboard Resend dan gunakan alamat dari domain tersebut pada `MAIL_FROM_ADDRESS`.
 
 Jangan pernah meng-commit `.env`. Gunakan `.env.example` sebagai acuan.
 
@@ -229,6 +235,7 @@ Dockerfile, Caddyfile, vercel.json
 - Koneksi database memakai SSL (`sslmode=require`).
 - Sel CSV yang diawali `=`, `+`, `-`, atau `@` dinetralkan untuk mencegah formula injection.
 - Penghapusan hanya soft delete, dan aturan integritas data juga dijaga di database.
+- Reset kata sandi menggunakan token sekali pakai (berlaku 60 menit) dan tidak membocorkan keberadaan email terdaftar atau status akun nonaktif. Karena session memakai cookie terenkripsi (`SESSION_DRIVER=cookie`), reset kata sandi tidak mencabut sesi di perangkat lain yang masih aktif.
 
 ## Pengembang
 

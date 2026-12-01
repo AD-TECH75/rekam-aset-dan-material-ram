@@ -13,6 +13,7 @@
         "laravel/tinker": "^3.0",
         "maatwebsite/excel": "^4.0",
         "owenvoke/blade-fontawesome": "^3.3",
+        "resend/resend-php": "*",
         "twbs/bootstrap": "^5.3",
         "twbs/bootstrap-icons": "^1.13"
     },
