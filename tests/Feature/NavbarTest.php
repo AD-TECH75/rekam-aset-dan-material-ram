@@ -166,4 +166,70 @@ class NavbarTest extends TestCase
             ->get(route('home'))
             ->assertSeeInOrder(['Menu Pertama', 'Menu Admin', 'Menu Kedua']);
     }
+
+    public function test_navbar_left_displays_page_name_only_without_ram_prefix(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $pages = [
+            'home' => 'Dashboard',
+            'barang.index' => 'Data Barang',
+            'mutasi.index' => 'Transaksi Stok',
+            'rekap.index' => 'Rekapitulasi Stok',
+            'chart.index' => 'Grafik Pergerakan Stok',
+            'settings.index' => 'Pengaturan',
+        ];
+
+        foreach ($pages as $routeName => $title) {
+            $this->actingAs($admin)
+                ->get(route($routeName))
+                ->assertOk()
+                ->assertSee('<span class="page-location fw-semibold">'.$title.'</span>', false)
+                ->assertDontSee('RAM /', false);
+        }
+    }
+
+    public function test_logout_form_exists_only_inside_account_dropdown_for_all_roles_and_pages(): void
+    {
+        $logoutAction = 'action="'.route('logout').'"';
+
+        $assertSingleLogoutInsideAccountMenu = function (string $html) use ($logoutAction): void {
+            $this->assertSame(1, substr_count($html, $logoutAction));
+
+            $accountPos = strpos($html, 'id="account-menu"');
+            $logoutPos = strpos($html, $logoutAction);
+
+            $this->assertNotFalse($accountPos);
+            $this->assertNotFalse($logoutPos);
+            $this->assertGreaterThan($accountPos, $logoutPos);
+        };
+
+        foreach (['admin', 'technician', 'viewer'] as $role) {
+            $user = User::factory()->{$role}()->create();
+
+            $homeResponse = $this->actingAs($user)
+                ->get(route('home'))
+                ->assertOk()
+                ->assertDontSee('user-menu', false)
+                ->assertDontSee('data-lte-toggle="fullscreen"', false);
+
+            $assertSingleLogoutInsideAccountMenu($homeResponse->getContent());
+
+            $settingsResponse = $this->actingAs($user)
+                ->get(route('settings.index'))
+                ->assertOk()
+                ->assertDontSee('user-menu', false)
+                ->assertDontSee('data-lte-toggle="fullscreen"', false);
+
+            $assertSingleLogoutInsideAccountMenu($settingsResponse->getContent());
+        }
+
+        $forbiddenResponse = $this->actingAs(User::factory()->viewer()->create())
+            ->get(route('users.index'))
+            ->assertForbidden()
+            ->assertDontSee('user-menu', false)
+            ->assertDontSee('data-lte-toggle="fullscreen"', false);
+
+        $assertSingleLogoutInsideAccountMenu($forbiddenResponse->getContent());
+    }
 }

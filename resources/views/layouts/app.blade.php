@@ -2,7 +2,6 @@
 
 @section('content_top_nav_left')
 <li class="nav-item d-flex align-items-center ms-2">
-    <span class="text-body-secondary d-none d-md-inline me-1">RAM /</span>
     <span class="page-location fw-semibold">@yield('title')</span>
 </li>
 @stop
