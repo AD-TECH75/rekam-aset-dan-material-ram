@@ -300,7 +300,7 @@ class LowStockEmailTest extends TestCase
         Mail::shouldReceive('to')
             ->once()
             ->with($tech->email)
-            ->andThrow(new RuntimeException('SMTP Mailtrap tidak terjangkau'));
+            ->andThrow(new RuntimeException('SMTP Google tidak terjangkau'));
 
         $this->actingAs($tech)
             ->post(route('mutasi.store'), $this->payload($barang, [
@@ -380,14 +380,14 @@ class LowStockEmailTest extends TestCase
             ->assertFailed();
     }
 
-    public function test_env_example_documents_mailtrap_and_low_stock_mail_flag_without_secrets(): void
+    public function test_env_example_documents_google_smtp_and_low_stock_mail_flag_without_secrets(): void
     {
         $example = file_get_contents(base_path('.env.example'));
 
         foreach ([
             'MAIL_MAILER=smtp',
-            'MAIL_HOST=sandbox.smtp.mailtrap.io',
-            'MAIL_PORT=2525',
+            'MAIL_HOST=smtp.gmail.com',
+            'MAIL_PORT=587',
             'MAIL_USERNAME=',
             'MAIL_PASSWORD=',
             'MAIL_ENCRYPTION=tls',

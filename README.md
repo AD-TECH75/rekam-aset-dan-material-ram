@@ -27,13 +27,13 @@
 ## Fitur
 
 - **Autentikasi dan peran**: login wajib untuk semua halaman, tiga peran (Admin, Teknisi, Viewer), pembatasan akses dijaga di server.
-- **Lupa kata sandi lewat email (Mailtrap / SMTP)**: pengguna aktif dapat meminta tautan atur ulang kata sandi via email (berlaku 60 menit, sekali pakai).
+- **Lupa kata sandi lewat email (Google SMTP)**: pengguna aktif dapat meminta tautan atur ulang kata sandi via email (berlaku 60 menit, sekali pakai).
 - **Master barang**: tambah, ubah, dan hapus barang beserta satuan dan stok minimum.
 - **Transaksi mutasi stok**: catat barang masuk dan keluar dengan validasi jumlah dan sisa stok.
 - **Rekapitulasi**: Total Masuk, Total Keluar, dan Sisa Stok per barang, lengkap dengan baris total.
 - **Filter riwayat**: berdasarkan barang, jenis mutasi, dan rentang tanggal.
 - **Dashboard dan stok minimum**: ringkasan bulan berjalan, transaksi terbaru, dan penanda merah untuk barang di bawah stok minimum.
-- **Email peringatan stok minimum untuk Teknisi**: saat transaksi membuat sisa stok barang melintas ke bawah stok minimum, email peringatan dikirim otomatis ke seluruh akun Teknisi aktif (via Mailtrap SMTP / `LowStockAlertMail`, dapat dimatikan lewat `LOW_STOCK_MAIL_ENABLED`).
+- **Email peringatan stok minimum untuk Teknisi**: saat transaksi membuat sisa stok barang melintas ke bawah stok minimum, email peringatan dikirim otomatis ke seluruh akun Teknisi aktif (via Google SMTP / `LowStockAlertMail`, dapat dimatikan lewat `LOW_STOCK_MAIL_ENABLED`).
 - **Grafik pergerakan stok**: tren masuk dan keluar per bulan (6 atau 12 bulan) dengan Chart.js.
 - **Manajemen pengguna**: Admin membuat, mengubah, dan menonaktifkan akun.
 - **Data terhapus dan restore**: barang, transaksi, dan pengguna yang dihapus dapat dipulihkan oleh Admin.
@@ -154,13 +154,13 @@ Buka `http://localhost:8000` dan masuk dengan akun Admin tersebut. Akun Teknisi 
 | `CACHE_STORE` | `database` |
 | `LOG_CHANNEL` | `stderr` di produksi |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dipakai seeder untuk membuat Admin awal |
-| `MAIL_MAILER` | `smtp` untuk Mailtrap SMTP (atau `log` di lokal jika tidak ingin mengirim email) |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` | Host SMTP (`sandbox.smtp.mailtrap.io`), port (`2525`), dan enkripsi (`tls`) |
-| `MAIL_USERNAME`, `MAIL_PASSWORD` | Kredensial SMTP Mailtrap (isi di `.env`, jangan disimpan di repositori) |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Alamat pengirim (misalnya `no-reply@ram.test`) dan nama pengirim (`"${APP_NAME}"`) |
+| `MAIL_MAILER` | `smtp` untuk Google SMTP (atau `log` di lokal jika tidak ingin mengirim email) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` | Host SMTP (`smtp.gmail.com`), port (`587`), dan enkripsi (`tls`) |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Alamat Gmail dan Google App Password (isi di `.env`, jangan disimpan di repositori) |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Alamat pengirim (samakan dengan akun Gmail Anda) dan nama pengirim (`"${APP_NAME}"`) |
 | `LOW_STOCK_MAIL_ENABLED` | `true` untuk mengaktifkan email peringatan stok minimum bagi Teknisi (`false` untuk menonaktifkan) |
 
-> **Catatan Mailtrap:** Isi `MAIL_USERNAME` dan `MAIL_PASSWORD` dari halaman Inbox/Testing SMTP di akun Mailtrap Anda pada file `.env`. Untuk menguji pengiriman email dari terminal, jalankan `php artisan mail:test tujuan@example.test`.
+> **Catatan Google SMTP:** Aktifkan verifikasi 2 langkah di akun Google Anda, buat **App Password**, lalu isi `MAIL_USERNAME` (alamat Gmail) dan `MAIL_PASSWORD` (16 karakter App Password) pada file `.env`. Untuk menguji pengiriman email dari terminal, jalankan `php artisan mail:test tujuan@example.test`.
 
 Jangan pernah meng-commit `.env`. Gunakan `.env.example` sebagai acuan.
 
