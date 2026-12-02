@@ -1,5 +1,16 @@
 @extends('adminlte::page')
 
+@section('meta_tags')
+    <meta name="description" content="Rekam Aset dan Material (RAM) - Sistem inventaris barang habis pakai Laboratorium Komputer: catat barang masuk dan keluar, pantau sisa stok otomatis, dan peringatan stok menipis.">
+    <meta name="keywords" content="inventaris, aset, material, laboratorium komputer, stok barang, RAM, mutasi stok">
+    <meta name="author" content="RAM - Rekam Aset dan Material">
+    <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="@yield('title', config('app.name'))">
+    <meta property="og:description" content="Sistem inventaris barang habis pakai Laboratorium Komputer.">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+@stop
+
 @section('content_top_nav_left')
 <li class="nav-item d-flex align-items-center ms-2">
     <span class="page-location fw-semibold">@yield('title')</span>

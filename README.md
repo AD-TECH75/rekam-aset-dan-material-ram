@@ -7,7 +7,10 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
 ![Deploy](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
 
-**Demo:** https://NAMA-PROJECT.vercel.app
+**Demo:** https://rekam-aset-dan-material.vercel.app/
+
+**Aplikasi Android (APK):** [Download APK Terbaru di GitHub Releases](../../releases/latest)
+> *Catatan: Upload file `app-debug.apk` (atau `app-release.apk`) ke menu **Releases** di repositori GitHub kamu agar tombol download di atas langsung mengarah ke file APK.*
 
 ## Daftar Isi
 
