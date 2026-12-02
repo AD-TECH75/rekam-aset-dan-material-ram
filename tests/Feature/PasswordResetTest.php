@@ -64,7 +64,7 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.email'), ['email' => $user->email]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('status', self::GENERIC_MESSAGE);
 
         Notification::assertSentTo($user, ResetPasswordNotification::class);
     }
@@ -84,8 +84,8 @@ class PasswordResetTest extends TestCase
             $unregisteredResponse->headers->get('Location')
         );
         $this->assertSame(
-            $registeredResponse->getSession()->get('forgot_success'),
-            $unregisteredResponse->getSession()->get('forgot_success')
+            $registeredResponse->getSession()->get('status'),
+            $unregisteredResponse->getSession()->get('status')
         );
 
         Notification::assertSentToTimes($registered, ResetPasswordNotification::class, 1);
@@ -102,7 +102,7 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.email'), ['email' => $user->email]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('status', self::GENERIC_MESSAGE);
 
         Notification::assertNothingSent();
     }
@@ -117,7 +117,7 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.email'), ['email' => $user->email]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('status', self::GENERIC_MESSAGE);
 
         Notification::assertNothingSent();
     }
@@ -197,7 +197,7 @@ class PasswordResetTest extends TestCase
         $this->get(route('password.reset', ['token' => 'token-dari-url', 'email' => 'budi@example.test']))
             ->assertOk()
             ->assertSee('css/auth.css?v=', false)
-            ->assertSee('<h2>Atur Ulang Kata Sandi</h2>', false)
+            ->assertSee('Atur Ulang Kata Sandi')
             ->assertSee('name="token"', false)
             ->assertSee('value="token-dari-url"', false)
             ->assertSee('name="email"', false)
@@ -388,7 +388,7 @@ class PasswordResetTest extends TestCase
         ]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('status', self::GENERIC_MESSAGE);
     }
 
     public function test_password_reset_and_google_smtp_configuration_and_env_example_are_safe(): void

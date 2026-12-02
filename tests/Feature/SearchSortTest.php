@@ -41,7 +41,7 @@ class SearchSortTest extends TestCase
             $this->actingAs($admin)
                 ->get($url)
                 ->assertOk()
-                ->assertDontSee('id="adminlte-preloader"', false);
+                ->assertSee('id="adminlte-preloader"', false);
         }
     }
 

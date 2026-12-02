@@ -1,3 +1,6 @@
+/* Halaman autentikasi RAM: login, lupa kata sandi, atur ulang kata sandi.
+   Salinan prototipe login; panel kedua bernama .forgot. */
+
 * {
     margin: 0;
     padding: 0;
@@ -23,10 +26,6 @@ body {
     overflow: hidden;
 }
 
-.wrapper.wrapper-tall {
-    height: 520px;
-}
-
 .wrapper .form-box {
     position: absolute;
     top: 0;
@@ -40,10 +39,6 @@ body {
 .wrapper .form-box.login {
     left: 0;
     padding: 0 60px 0 40px;
-}
-
-.wrapper.active .form-box.login {
-    pointer-events: none;
 }
 
 .wrapper .form-box.login .animation {
@@ -75,7 +70,6 @@ body {
     transform: translateX(120%);
     opacity: 0;
     filter: blur(10px);
-    transition: 0.7s ease;
     transition-delay: calc(0.1s * var(--j));
 }
 
@@ -93,10 +87,6 @@ body {
     text-align: center;
 }
 
-.form-box h2.title-compact {
-    font-size: 26px;
-}
-
 .form-subtitle {
     display: none;
     margin-top: 4px;
@@ -109,11 +99,7 @@ body {
     position: relative;
     width: 100%;
     height: 50px;
-    margin: 22px 0;
-}
-
-.wrapper-tall .form-box .input-box {
-    margin: 18px 0;
+    margin: 25px 0;
 }
 
 .input-box input {
@@ -128,11 +114,6 @@ body {
     color: white;
     font-weight: 500;
     transition: 0.3s;
-}
-
-.input-box input[readonly] {
-    color: #c9e6ff;
-    cursor: default;
 }
 
 .input-box input:focus,
@@ -183,22 +164,15 @@ body {
     color: #00aaff;
 }
 
-.auth-options {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: -5px 0 20px;
-    font-size: 13px;
-}
-
 .remember {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin: -8px 0 14px;
     font-size: 14px;
     color: white;
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 
@@ -249,26 +223,17 @@ body {
     font-size: 14.5px;
     color: white;
     text-align: center;
-    margin: 18px 0 8px;
+    margin: 20px 0 10px;
 }
 
-.loreg-link p a,
-.auth-link {
+.loreg-link p a {
     color: #00aaff;
     text-decoration: none;
     font-weight: 600;
-    transition: color 0.2s;
 }
 
-.loreg-link p a:hover,
-.auth-link:hover {
-    color: #ffffff;
+.loreg-link p a:hover {
     text-decoration: underline;
-}
-
-.auth-footer {
-    margin-top: 14px;
-    text-align: center;
 }
 
 .wrapper .info-text {
@@ -284,11 +249,7 @@ body {
 .wrapper .info-text.login {
     right: 0;
     text-align: right;
-    padding: 0 40px 60px 150px;
-}
-
-.wrapper.active .info-text.login {
-    pointer-events: none;
+    padding: 0 40px 60px 130px;
 }
 
 .wrapper .info-text.login .animation {
@@ -309,7 +270,7 @@ body {
 .wrapper .info-text.forgot {
     left: 0;
     text-align: left;
-    padding: 0 150px 60px 40px;
+    padding: 0 130px 60px 40px;
     pointer-events: none;
 }
 
@@ -382,58 +343,51 @@ body {
     transition-delay: 1.2s;
 }
 
-.error-msg {
-    color: #ff4d4d;
+/* Pesan dari server (di dalam pembungkus .animation agar ikut bergeser) */
+.error-msg,
+.success-msg {
     font-size: 14px;
     text-align: center;
-    margin: 10px 0 0;
-    animation: fadeIn 0.3s ease;
+    margin: 8px 0;
+}
+
+.error-msg {
+    color: #ff4d4d;
 }
 
 .success-msg {
-    color: #4ade80;
-    font-size: 14px;
-    text-align: center;
-    margin: 10px 0 0;
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+    color: #4dff88;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .wrapper *,
     .wrapper *::before,
     .wrapper *::after {
-        transition: none !important;
+        transition-duration: 0.01ms !important;
         transition-delay: 0s !important;
         animation: none !important;
     }
 }
 
-/* Layar kecil: satu kolom, hanya panel aktif yang tampil */
+/* Layar kecil: kolom tunggal, hanya panel aktif yang tampil, tanpa animasi geser */
 @media (max-width: 760px) {
     body {
         padding: 24px 16px;
     }
 
-    .wrapper,
-    .wrapper.wrapper-tall {
+    .wrapper {
         width: 100%;
         max-width: 420px;
         height: auto;
     }
 
-    .wrapper .form-box,
-    .wrapper .form-box.login,
-    .wrapper .form-box.forgot {
+    .wrapper .bg-animate,
+    .wrapper .bg-animate2,
+    .wrapper .info-text {
+        display: none;
+    }
+
+    .wrapper .form-box {
         position: static;
         width: 100%;
         height: auto;
@@ -452,19 +406,11 @@ body {
         display: flex;
     }
 
-    .wrapper .form-box .animation,
-    .wrapper.active .form-box .animation {
-        transform: none;
-        opacity: 1;
-        filter: none;
-        transition: none;
-        transition-delay: 0s;
-    }
-
-    .wrapper .info-text,
-    .wrapper .bg-animate,
-    .wrapper .bg-animate2 {
-        display: none;
+    .wrapper .form-box .animation {
+        transform: none !important;
+        opacity: 1 !important;
+        filter: none !important;
+        transition: none !important;
     }
 
     .form-subtitle {

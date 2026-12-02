@@ -1,89 +1,115 @@
-@extends('layouts.auth')
-
 @php
-    $activePanel = ($panel ?? 'login') === 'forgot' ? 'forgot' : 'login';
+    $panel = $panel ?? 'login';
+    $isForgot = $panel === 'forgot';
+    $appName = config('app.name');
+    $loginTitle = 'RAM - Login';
+    $forgotTitle = 'RAM - Lupa Kata Sandi';
 @endphp
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>{{ $isForgot ? $forgotTitle : $loginTitle }}</title>
 
-@section('title', $activePanel === 'forgot' ? 'RAM - Lupa Kata Sandi' : 'RAM - Login')
-
-@section('content')
-    <div class="wrapper{{ $activePanel === 'forgot' ? ' active' : '' }}" data-login-url="{{ route('login') }}" data-forgot-url="{{ route('password.request') }}" data-login-title="RAM - Login" data-forgot-title="RAM - Lupa Kata Sandi">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
+</head>
+<body>
+    <div @class(['wrapper', 'active' => $isForgot])
+         data-login-url="{{ route('login') }}"
+         data-forgot-url="{{ route('password.request') }}"
+         data-login-title="{{ $loginTitle }}"
+         data-forgot-title="{{ $forgotTitle }}">
         <span class="bg-animate"></span>
         <span class="bg-animate2"></span>
 
-        <div class="form-box login"{{ $activePanel === 'forgot' ? ' inert' : '' }}>
+        <div class="form-box login" @if ($isForgot) inert @endif>
             <h2 class="animation" style="--i: 0; --j: 21">Masuk</h2>
-            <p class="form-subtitle animation" style="--i: 0; --j: 21">{{ config('app.name') }}</p>
+            <p class="form-subtitle">{{ $appName }}</p>
 
             <form id="loginForm" action="{{ route('login.store') }}" method="post">
                 @csrf
 
                 <div class="input-box animation" style="--i: 1; --j: 22">
-                    <input type="email" id="login-email" name="email" value="{{ $activePanel === 'login' ? old('email') : '' }}" placeholder=" " autocomplete="username" @if($activePanel === 'login') autofocus @endif required>
+                    <input type="email" id="login-email" name="email" value="{{ $isForgot ? '' : old('email') }}"
+                           placeholder=" " autocomplete="username" required @if (! $isForgot) autofocus @endif>
                     <label for="login-email">Email</label>
                     <i class="bi bi-envelope"></i>
                 </div>
 
                 <div class="input-box animation" style="--i: 2; --j: 23">
-                    <input type="password" id="login-password" name="password" placeholder=" " autocomplete="current-password" required>
+                    <input type="password" id="login-password" name="password"
+                           placeholder=" " autocomplete="current-password" required>
                     <label for="login-password">Kata sandi</label>
                     <i class="bi bi-lock"></i>
                 </div>
 
-                <div class="auth-options animation" style="--i: 3; --j: 24">
-                    <label class="remember">
-                        <input type="checkbox" name="remember" value="1">
-                        Ingat saya
-                    </label>
-                </div>
+                <label class="remember animation" style="--i: 3; --j: 24">
+                    <input type="checkbox" name="remember" value="1">
+                    Ingat saya
+                </label>
 
                 <button type="submit" class="btn animation" style="--i: 4; --j: 25">Masuk</button>
 
+                @if (! $isForgot && $errors->any())
+                    <div class="animation" style="--i: 5; --j: 26">
+                        <div class="error-msg" role="alert">{{ $errors->first() }}</div>
+                    </div>
+                @endif
+
+                @if (! $isForgot && session('success'))<!-- KUNCI -->
+                    <div class="animation" style="--i: 5; --j: 26">
+                        <div class="success-msg" role="status">{{ session('success') }}</div>
+                    </div>
+                @endif
+
                 <div class="loreg-link animation" style="--i: 5; --j: 26">
-                    <p><a href="{{ route('password.request') }}" class="forgot-link">Lupa kata sandi?</a></p>
+                    <p><a href="{{ route('password.request') }}" data-auth-panel="forgot">Lupa kata sandi?</a></p>
                 </div>
-
-                @if (session('success'))
-                    <div class="success-msg" role="status">{{ session('success') }}</div>
-                @endif
-
-                @if ($activePanel === 'login' && $errors->any())
-                    <div class="error-msg" role="alert">{{ $errors->first() }}</div>
-                @endif
             </form>
         </div>
 
         <div class="info-text login">
             <h2 class="animation" style="--i: 0; --j: 20">Selamat Datang!</h2>
-            <p class="animation" style="--i: 1; --j: 21">Masuk untuk mengakses {{ config('app.name') }}.</p>
+            <p class="animation" style="--i: 1; --j: 21">Masuk untuk mengakses {{ $appName }}.</p>
         </div>
 
-        <div class="form-box forgot"{{ $activePanel === 'login' ? ' inert' : '' }}>
-            <h2 class="title-compact animation" style="--i: 17; --j: 0">Lupa Kata Sandi</h2>
-            <p class="form-subtitle animation" style="--i: 17; --j: 0">{{ config('app.name') }}</p>
+        <div class="form-box forgot" @if (! $isForgot) inert @endif>
+            <h2 class="animation" style="--i: 17; --j: 0">Lupa Kata Sandi</h2>
+            <p class="form-subtitle">{{ $appName }}</p>
 
             <form id="forgotForm" action="{{ route('password.email') }}" method="post">
                 @csrf
 
                 <div class="input-box animation" style="--i: 18; --j: 1">
-                    <input type="email" id="forgot-email" name="email" value="{{ $activePanel === 'forgot' ? old('email') : '' }}" placeholder=" " autocomplete="email" @if($activePanel === 'forgot') autofocus @endif required>
+                    <input type="email" id="forgot-email" name="email" value="{{ $isForgot ? old('email') : '' }}"
+                           placeholder=" " autocomplete="email" required @if ($isForgot) autofocus @endif>
                     <label for="forgot-email">Email</label>
                     <i class="bi bi-envelope"></i>
                 </div>
 
                 <button type="submit" class="btn animation" style="--i: 19; --j: 2">Kirim Tautan</button>
 
+                @if ($isForgot && $errors->any())
+                    <div class="animation" style="--i: 20; --j: 3">
+                        <div class="error-msg" role="alert">{{ $errors->first() }}</div>
+                    </div>
+                @endif
+
+                @if ($isForgot && session('status'))<!-- KUNCI -->
+                    <div class="animation" style="--i: 20; --j: 3">
+                        <div class="success-msg" role="status">{{ session('status') }}</div>
+                    </div>
+                @endif
+
                 <div class="loreg-link animation" style="--i: 20; --j: 3">
-                    <p><a href="{{ route('login') }}" class="login-link">Kembali ke login</a></p>
+                    <p><a href="{{ route('login') }}" data-auth-panel="login">Kembali ke login</a></p>
                 </div>
-
-                @if (session('forgot_success'))
-                    <div class="success-msg" role="status">{{ session('forgot_success') }}</div>
-                @endif
-
-                @if ($activePanel === 'forgot' && $errors->any())
-                    <div class="error-msg" role="alert">{{ $errors->first() }}</div>
-                @endif
             </form>
         </div>
 
@@ -92,8 +118,7 @@
             <p class="animation" style="--i: 18; --j: 1">Masukkan email akunmu, kami kirim tautan untuk mengatur ulang kata sandi.</p>
         </div>
     </div>
-@endsection
 
-@push('scripts')
     <script src="{{ asset('js/auth.js') }}?v={{ filemtime(public_path('js/auth.js')) }}" defer></script>
-@endpush
+</body>
+</html>

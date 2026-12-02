@@ -1,60 +1,50 @@
 (() => {
-    const wrapper = document.querySelector('.wrapper');
-    if (!wrapper) {
-        return;
-    }
+	'use strict';
 
-    const loginBox = wrapper.querySelector('.form-box.login');
-    const forgotBox = wrapper.querySelector('.form-box.forgot');
-    const forgotLink = wrapper.querySelector('.forgot-link');
-    const loginLink = wrapper.querySelector('.login-link');
+	document.addEventListener('DOMContentLoaded', () => {
+		const wrapper = document.querySelector('.wrapper[data-login-url]');
 
-    if (!loginBox || !forgotBox) {
-        return;
-    }
+		// Halaman atur ulang kata sandi tidak punya dua panel
+		if (!wrapper) {
+			return;
+		}
 
-    const switchPanel = (target) => {
-        const showForgot = target === 'forgot';
+		const loginPanel = wrapper.querySelector('.form-box.login');
+		const forgotPanel = wrapper.querySelector('.form-box.forgot');
 
-        wrapper.classList.toggle('active', showForgot);
+		const show = (name) => {
+			const isForgot = name === 'forgot';
 
-        if (showForgot) {
-            loginBox.setAttribute('inert', '');
-            forgotBox.removeAttribute('inert');
-        } else {
-            forgotBox.setAttribute('inert', '');
-            loginBox.removeAttribute('inert');
-        }
+			wrapper.classList.toggle('active', isForgot);
+			loginPanel.inert = isForgot;
+			forgotPanel.inert = !isForgot;
 
-        const nextUrl = showForgot ? wrapper.dataset.forgotUrl : wrapper.dataset.loginUrl;
-        const nextTitle = showForgot ? wrapper.dataset.forgotTitle : wrapper.dataset.loginTitle;
+			document.title = isForgot ? wrapper.dataset.forgotTitle : wrapper.dataset.loginTitle;
 
-        if (nextUrl && window.history && typeof window.history.replaceState === 'function') {
-            window.history.replaceState(null, '', nextUrl);
-        }
+			try {
+				const target = isForgot ? wrapper.dataset.forgotUrl : wrapper.dataset.loginUrl;
+				window.history.replaceState(null, '', new URL(target, window.location.origin).pathname);
+			} catch (e) {
+				// abaikan: URL tetap, tampilan tetap benar
+			}
 
-        if (nextTitle) {
-            document.title = nextTitle;
-        }
+			const input = (isForgot ? forgotPanel : loginPanel).querySelector('input[type="email"]');
 
-        const activeBox = showForgot ? forgotBox : loginBox;
-        const firstInput = activeBox.querySelector('input:not([type="hidden"])');
-        if (firstInput) {
-            firstInput.focus();
-        }
-    };
+			if (input) {
+				input.focus({ preventScroll: true });
+			}
+		};
 
-    if (forgotLink) {
-        forgotLink.addEventListener('click', (event) => {
-            event.preventDefault();
-            switchPanel('forgot');
-        });
-    }
+		wrapper.querySelectorAll('[data-auth-panel]').forEach((link) => {
+			link.addEventListener('click', (event) => {
+				// Biarkan klik dengan tombol modifier membuka tautan seperti biasa
+				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+					return;
+				}
 
-    if (loginLink) {
-        loginLink.addEventListener('click', (event) => {
-            event.preventDefault();
-            switchPanel('login');
-        });
-    }
+				event.preventDefault();
+				show(link.dataset.authPanel);
+			});
+		});
+	});
 })();

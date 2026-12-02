@@ -27,6 +27,6 @@ class PasswordResetLinkController extends Controller
         }
 
         return redirect()->route('password.request')
-            ->with('forgot_success', self::GENERIC_STATUS_MESSAGE);
+            ->with('status', self::GENERIC_STATUS_MESSAGE);
     }
 }

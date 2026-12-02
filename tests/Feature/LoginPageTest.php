@@ -39,12 +39,29 @@ class LoginPageTest extends TestCase
 
     public function test_forgot_password_route_renders_same_view_with_active_forgot_panel(): void
     {
-        $this->get(route('password.request'))
+        $html = $this->get(route('password.request'))
             ->assertOk()
             ->assertSee('<title>RAM - Lupa Kata Sandi</title>', false)
             ->assertSee('class="wrapper active"', false)
-            ->assertSee('<div class="form-box login" inert>', false)
-            ->assertSee('<div class="form-box forgot">', false);
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<div class="form-box login"[^>]*\binert\b/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<div class="form-box forgot"[^>]*\binert\b/', $html);
+    }
+
+    public function test_auth_css_contains_expected_panel_and_animation_selectors_without_register(): void
+    {
+        $css = file_get_contents(public_path('css/auth.css'));
+
+        $this->assertStringContainsString('.wrapper .form-box.forgot', $css);
+        $this->assertStringContainsString('right: 0;', $css);
+        $this->assertStringContainsString('.wrapper.active .form-box.forgot .animation', $css);
+        $this->assertStringContainsString('.wrapper .info-text.forgot', $css);
+        $this->assertStringContainsString('left: 0;', $css);
+        $this->assertStringContainsString('.wrapper.active .info-text.forgot .animation', $css);
+        $this->assertStringContainsString('.wrapper.active .bg-animate2', $css);
+        $this->assertStringContainsString('rotate(-11deg) skewY(-41deg)', $css);
+        $this->assertStringNotContainsString('.register', $css);
     }
 
     public function test_register_markup_and_route_do_not_exist(): void
