@@ -6,6 +6,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class ForgotPasswordRequest extends FormRequest
 {
+    protected $redirectRoute = 'password.request';
+
     public function authorize(): bool
     {
         return true;

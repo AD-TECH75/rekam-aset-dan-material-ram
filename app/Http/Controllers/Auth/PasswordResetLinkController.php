@@ -15,7 +15,7 @@ class PasswordResetLinkController extends Controller
 
     public function create(): View
     {
-        return view('auth.forgot-password');
+        return view('auth.login', ['panel' => 'forgot']);
     }
 
     public function store(ForgotPasswordRequest $request): RedirectResponse
@@ -27,6 +27,6 @@ class PasswordResetLinkController extends Controller
         }
 
         return redirect()->route('password.request')
-            ->with('success', self::GENERIC_STATUS_MESSAGE);
+            ->with('forgot_success', self::GENERIC_STATUS_MESSAGE);
     }
 }

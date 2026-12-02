@@ -64,7 +64,7 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.email'), ['email' => $user->email]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
 
         Notification::assertSentTo($user, ResetPasswordNotification::class);
     }
@@ -84,8 +84,8 @@ class PasswordResetTest extends TestCase
             $unregisteredResponse->headers->get('Location')
         );
         $this->assertSame(
-            $registeredResponse->getSession()->get('success'),
-            $unregisteredResponse->getSession()->get('success')
+            $registeredResponse->getSession()->get('forgot_success'),
+            $unregisteredResponse->getSession()->get('forgot_success')
         );
 
         Notification::assertSentToTimes($registered, ResetPasswordNotification::class, 1);
@@ -102,7 +102,7 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.email'), ['email' => $user->email]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
 
         Notification::assertNothingSent();
     }
@@ -117,22 +117,36 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.email'), ['email' => $user->email]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
 
         Notification::assertNothingSent();
     }
 
     public function test_forgot_password_validates_empty_and_invalid_email_with_indonesian_messages(): void
     {
-        $this->from(route('password.request'))
+        $this->from(route('login'))
             ->post(route('password.email'), ['email' => ''])
             ->assertRedirect(route('password.request'))
             ->assertSessionHasErrors(['email' => 'Email wajib diisi.']);
+
+        $this->from(route('login'))
+            ->followingRedirects()
+            ->post(route('password.email'), ['email' => ''])
+            ->assertOk()
+            ->assertSee('class="wrapper active"', false)
+            ->assertSee('Email wajib diisi.');
 
         $this->from(route('password.request'))
             ->post(route('password.email'), ['email' => 'bukan-email'])
             ->assertRedirect(route('password.request'))
             ->assertSessionHasErrors(['email' => 'Format email tidak valid.']);
+
+        $this->from(route('password.request'))
+            ->followingRedirects()
+            ->post(route('password.email'), ['email' => 'bukan-email'])
+            ->assertOk()
+            ->assertSee('class="wrapper active"', false)
+            ->assertSee('Format email tidak valid.');
     }
 
     public function test_forgot_password_endpoint_is_throttled_after_five_requests_per_minute(): void
@@ -182,6 +196,8 @@ class PasswordResetTest extends TestCase
     {
         $this->get(route('password.reset', ['token' => 'token-dari-url', 'email' => 'budi@example.test']))
             ->assertOk()
+            ->assertSee('css/auth.css?v=', false)
+            ->assertSee('<h2>Atur Ulang Kata Sandi</h2>', false)
             ->assertSee('name="token"', false)
             ->assertSee('value="token-dari-url"', false)
             ->assertSee('name="email"', false)
@@ -212,6 +228,13 @@ class PasswordResetTest extends TestCase
             ->assertSessionHas('success', 'Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru.');
 
         $this->assertGuest();
+
+        $loginHtml = $this->get(route('login'))->assertOk()->getContent();
+        $this->assertStringContainsString('Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru.', $loginHtml);
+        $this->assertLessThan(
+            strpos($loginHtml, 'id="forgotForm"'),
+            strpos($loginHtml, 'Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru.')
+        );
 
         $freshUser = $user->fresh();
         $this->assertTrue(Hash::check('kata-sandi-baru', $freshUser->password));
@@ -365,7 +388,7 @@ class PasswordResetTest extends TestCase
         ]);
 
         $response->assertRedirect(route('password.request'))
-            ->assertSessionHas('success', self::GENERIC_MESSAGE);
+            ->assertSessionHas('forgot_success', self::GENERIC_MESSAGE);
     }
 
     public function test_password_reset_and_google_smtp_configuration_and_env_example_are_safe(): void
