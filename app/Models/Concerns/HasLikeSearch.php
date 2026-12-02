@@ -11,7 +11,7 @@ trait HasLikeSearch
      */
     protected function makeLikePattern(string $term): string
     {
-        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(trim($term)));
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower(trim($term)));
 
         return "%{$escaped}%";
     }
@@ -23,6 +23,6 @@ trait HasLikeSearch
     {
         $method = $boolean === 'and' ? 'whereRaw' : 'orWhereRaw';
 
-        return $query->{$method}("LOWER({$column}) LIKE ? ESCAPE '!'", [$pattern]);
+        return $query->{$method}("LOWER({$column}) LIKE ? ESCAPE '\\'", [$pattern]);
     }
 }

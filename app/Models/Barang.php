@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\JenisMutasi;
-use App\Http\Requests\BarangFilterRequest;
 use App\Models\Concerns\HasLikeSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -55,7 +54,8 @@ class Barang extends Model
 
     public function scopeFilter(Builder $query, array $filters): Builder
     {
-        $search = trim((string) ($filters['search'] ?? ''));
+        $rawSearch = $filters['search'] ?? '';
+        $search = is_string($rawSearch) ? trim($rawSearch) : '';
 
         if ($search !== '') {
             $pattern = $this->makeLikePattern($search);
@@ -73,14 +73,17 @@ class Barang extends Model
     public function scopeSort(Builder $query, array $filters): Builder
     {
         $sort = $filters['sort'] ?? 'kode_barang';
-        if (! in_array($sort, BarangFilterRequest::SORTABLE_COLUMNS, true)) {
-            $sort = 'kode_barang';
-        }
+        $column = match ($sort) {
+            'nama_barang' => 'nama_barang',
+            'satuan' => 'satuan',
+            'stok_minimum' => 'stok_minimum',
+            default => 'kode_barang',
+        };
 
         $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
 
         return $query
-            ->orderBy($sort, $direction)
+            ->orderBy($column, $direction)
             ->orderBy('id', $direction);
     }
 }

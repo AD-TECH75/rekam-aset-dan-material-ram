@@ -23,6 +23,14 @@ class MutasiStokFilterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('search'))) {
+            $trimmed = trim($this->input('search'));
+            $this->merge(['search' => $trimmed === '' ? null : $trimmed]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -40,8 +48,8 @@ class MutasiStokFilterRequest extends FormRequest
             'tanggal_dari' => ['nullable', 'date_format:Y-m-d'],
             'tanggal_sampai' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:tanggal_dari'],
             'search' => ['nullable', 'string', 'max:100'],
-            'sort' => ['nullable', Rule::in(self::SORTABLE_COLUMNS)],
-            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'sort' => ['nullable', 'string', Rule::in(self::SORTABLE_COLUMNS)],
+            'direction' => ['nullable', 'string', Rule::in(['asc', 'desc'])],
         ];
     }
 

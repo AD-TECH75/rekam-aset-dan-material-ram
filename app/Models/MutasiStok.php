@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\JenisMutasi;
-use App\Http\Requests\MutasiStokFilterRequest;
 use App\Models\Concerns\HasLikeSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,7 +40,8 @@ class MutasiStok extends Model
 
     public function scopeFilter(Builder $query, array $filters): Builder
     {
-        $search = trim((string) ($filters['search'] ?? ''));
+        $rawSearch = $filters['search'] ?? '';
+        $search = is_string($rawSearch) ? trim($rawSearch) : '';
 
         return $query
             ->when($filters['id_barang'] ?? null, fn (Builder $q, $value) => $q->where('id_barang', $value))
@@ -66,13 +66,16 @@ class MutasiStok extends Model
     public function scopeSort(Builder $query, array $filters): Builder
     {
         $sort = $filters['sort'] ?? 'tanggal';
-        if (! in_array($sort, MutasiStokFilterRequest::SORTABLE_COLUMNS, true)) {
-            $sort = 'tanggal';
-        }
+        $column = match ($sort) {
+            'barang' => 'barang',
+            'jenis_mutasi' => 'jenis_mutasi',
+            'jumlah' => 'jumlah',
+            default => 'tanggal',
+        };
 
         $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
-        if ($sort === 'barang') {
+        if ($column === 'barang') {
             return $query
                 ->orderBy(
                     Barang::withTrashed()
@@ -85,14 +88,14 @@ class MutasiStok extends Model
                 ->orderByDesc('id');
         }
 
-        if ($sort === 'tanggal') {
+        if ($column === 'tanggal') {
             return $query
                 ->orderBy('tanggal', $direction)
                 ->orderBy('id', $direction);
         }
 
         return $query
-            ->orderBy($sort, $direction)
+            ->orderBy($column, $direction)
             ->orderByDesc('tanggal')
             ->orderByDesc('id');
     }

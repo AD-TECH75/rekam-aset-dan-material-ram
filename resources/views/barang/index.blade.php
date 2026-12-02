@@ -31,7 +31,12 @@
             <div class="row">
                 <div class="col-md-6 form-group">
                     <label for="f_search">Cari Barang</label>
-                    <input type="text" id="f_search" name="search" class="form-control" value="{{ $filters['search'] ?? '' }}" placeholder="Cari kode, nama, atau satuan barang...">
+                    <div class="input-group">
+                        <input type="text" id="f_search" name="search" maxlength="100" class="form-control" value="{{ $filters['search'] ?? '' }}" placeholder="Cari kode, nama, atau satuan barang...">
+                        @if (filled($filters['search'] ?? null))
+                            <a href="{{ route('barang.index', \Illuminate\Support\Arr::except($filters, ['search', 'page'])) }}" class="btn btn-outline-secondary" title="Hapus pencarian" aria-label="Hapus pencarian"><i class="bi bi-x-lg"></i></a>
+                        @endif
+                    </div>
                 </div>
                 <div class="col-md-3 form-group">
                     <label for="f_sort">Urutkan</label>

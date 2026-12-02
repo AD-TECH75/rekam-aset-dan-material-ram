@@ -22,6 +22,14 @@ class BarangFilterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('search'))) {
+            $trimmed = trim($this->input('search'));
+            $this->merge(['search' => $trimmed === '' ? null : $trimmed]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -31,8 +39,8 @@ class BarangFilterRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:100'],
-            'sort' => ['nullable', Rule::in(self::SORTABLE_COLUMNS)],
-            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'sort' => ['nullable', 'string', Rule::in(self::SORTABLE_COLUMNS)],
+            'direction' => ['nullable', 'string', Rule::in(['asc', 'desc'])],
         ];
     }
 
