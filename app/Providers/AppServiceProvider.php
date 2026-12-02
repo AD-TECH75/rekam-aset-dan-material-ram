@@ -3,7 +3,12 @@
 namespace App\Providers;
 
 use App\Enums\UserRole;
+use App\Models\Barang;
+use App\Models\MutasiStok;
 use App\Models\User;
+use App\Observers\BarangObserver;
+use App\Observers\MutasiStokObserver;
+use App\Observers\UserObserver;
 use App\View\Composers\NavbarComposer;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -35,5 +40,9 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
         View::composer('layouts.app', NavbarComposer::class);
+
+        Barang::observe(BarangObserver::class);
+        MutasiStok::observe(MutasiStokObserver::class);
+        User::observe(UserObserver::class);
     }
 }

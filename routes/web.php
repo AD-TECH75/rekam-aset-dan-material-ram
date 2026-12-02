@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -78,6 +79,9 @@ Route::middleware('auth')->group(function () {
             ->whereIn('type', ['barang', 'mutasi', 'users'])
             ->whereNumber('id')
             ->name('trash.restore');
+
+        Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])
+            ->name('activity-logs.index');
     });
 
     Route::prefix('mutasi-stok')->name('mutasi.')->controller(MutasiStokController::class)->group(function () {

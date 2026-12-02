@@ -828,6 +828,13 @@ return [
             'can' => 'admin',
         ],
         [
+            'text' => 'Log Aktivitas',
+            'url' => 'log-aktivitas',
+            'icon' => 'bi bi-clock-history',
+            'active' => ['log-aktivitas'],
+            'can' => 'admin',
+        ],
+        [
             'text' => 'Grafik Stok',
             'url' => 'grafik',
             'icon' => 'bi bi-bar-chart',

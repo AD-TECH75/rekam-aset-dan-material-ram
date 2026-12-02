@@ -2,16 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ActivityAction;
 use App\Enums\UserRole;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use App\Observers\UserObserver;
+use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    public function __construct(private ActivityLogger $activityLogger) {}
+
     public function index(): View
     {
         $users = User::query()->orderBy('name')->paginate(10);
@@ -85,7 +91,23 @@ class UserController extends Controller
 
     public function resetAvatar(User $user): RedirectResponse
     {
-        $user->forceFill(['avatar_url' => null])->save();
+        $oldAvatar = $user->avatar_url;
+
+        DB::transaction(function () use ($user, $oldAvatar): void {
+            $user->forceFill(['avatar_url' => null])->saveQuietly();
+
+            $changes = $oldAvatar !== null
+                ? ['avatar_url' => ['old' => $oldAvatar, 'new' => null]]
+                : null;
+
+            $this->activityLogger->log(
+                action: ActivityAction::AvatarReset,
+                subjectType: 'user',
+                subjectId: $user->id,
+                subjectLabel: UserObserver::labelFor($user),
+                changes: $changes,
+            );
+        });
 
         return redirect()->route('users.index')
             ->with('success', "Foto profil {$user->name} dikembalikan ke bawaan.");

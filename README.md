@@ -37,6 +37,7 @@
 - **Grafik pergerakan stok**: tren masuk dan keluar per bulan (6 atau 12 bulan) dengan Chart.js.
 - **Manajemen pengguna**: Admin membuat, mengubah, dan menonaktifkan akun.
 - **Data terhapus dan restore**: barang, transaksi, dan pengguna yang dihapus dapat dipulihkan oleh Admin.
+- **Log Aktivitas (audit trail)**: mencatat perubahan data barang, transaksi, dan pengguna, aktivitas autentikasi, serta ekspor laporan secara *append-only* (hanya dapat dilihat oleh Admin).
 - **Ekspor laporan**: rekap dan riwayat ke CSV dan PDF untuk pengguna yang berhak.
 
 ## Hak Akses
@@ -51,6 +52,7 @@
 | Ekspor CSV dan PDF | ✅ | ✅ | ❌ |
 | Kelola pengguna | ✅ | ❌ | ❌ |
 | Data terhapus dan restore | ✅ | ❌ | ❌ |
+| Lihat log aktivitas | ✅ | ❌ | ❌ |
 
 Pembatasan diterapkan di server melalui middleware, Gate, dan Policy. Menyembunyikan tombol di tampilan hanya pelengkap.
 
@@ -82,6 +84,7 @@ Pembatasan diterapkan di server melalui middleware, Gate, dan Policy. Menyembuny
 ```mermaid
 erDiagram
     BARANG ||--o{ MUTASI_STOK : memiliki
+    USERS ||--o{ ACTIVITY_LOGS : mencatat
 
     USERS {
         bigint id PK
@@ -110,13 +113,28 @@ erDiagram
         text keperluan
         timestamp deleted_at
     }
+
+    ACTIVITY_LOGS {
+        bigint id PK
+        bigint user_id FK "nullable"
+        string actor_name
+        string actor_role "nullable"
+        string action
+        string subject_type
+        bigint subject_id "nullable"
+        string subject_label
+        jsonb changes "nullable"
+        string ip_address "nullable"
+        timestamp created_at
+    }
 ```
 
 Integritas data dijaga di level database:
 
 - Partial unique index pada `barang.kode_barang` untuk baris yang `deleted_at IS NULL`.
 - `CHECK` pada `jenis_mutasi`, `jumlah > 0`, `stok_minimum >= 0`, dan `users.role`.
-- Foreign key `mutasi_stok.id_barang` dengan `RESTRICT ON DELETE`.
+- Foreign key `mutasi_stok.id_barang` dan `activity_logs.user_id` dengan `RESTRICT ON DELETE`.
+- Tabel `activity_logs` sengaja tidak memakai `SoftDeletes` dan tanpa `updated_at` karena berfungsi sebagai jejak audit *append-only*.
 
 ## Instalasi Lokal
 
@@ -214,15 +232,16 @@ Catatan teknis:
 
 ```
 app/
-├── Enums/                  UserRole, JenisMutasi
+├── Enums/                  UserRole, JenisMutasi, ActivityAction
 ├── Exports/                Ekspor CSV (Laravel Excel)
 ├── Http/
-│   ├── Controllers/        Auth, Barang, MutasiStok, Rekap, Chart, Export, User, Trash, Dashboard
+│   ├── Controllers/        Auth, Barang, MutasiStok, Rekap, Chart, Export, User, Trash, Dashboard, ActivityLog
 │   ├── Middleware/         EnsureUserHasRole
 │   └── Requests/           Validasi form (Form Request)
-├── Models/                 User, Barang, MutasiStok (SoftDeletes)
+├── Models/                 User, Barang, MutasiStok (SoftDeletes), ActivityLog (append-only)
+├── Observers/              BarangObserver, MutasiStokObserver, UserObserver
 ├── Policies/               BarangPolicy, MutasiStokPolicy
-└── Services/               RekapService, MutasiStokService (aturan stok)
+└── Services/               RekapService, MutasiStokService, ActivityLogger
 database/                   Migration, factory, seeder
 resources/views/            Blade (layout AdminLTE, halaman, template PDF)
 tests/Feature/              Tes fitur dan tes penerimaan akhir
@@ -239,6 +258,9 @@ Dockerfile, Caddyfile, vercel.json
 - Sel CSV yang diawali `=`, `+`, `-`, atau `@` dinetralkan untuk mencegah formula injection.
 - Penghapusan hanya soft delete, dan aturan integritas data juga dijaga di database.
 - Reset kata sandi menggunakan token sekali pakai (berlaku 60 menit) dan tidak membocorkan keberadaan email terdaftar atau status akun nonaktif. Karena session memakai cookie terenkripsi (`SESSION_DRIVER=cookie`), reset kata sandi tidak mencabut sesi di perangkat lain yang masih aktif.
+- Log aktivitas (`activity_logs`) bersifat *append-only* (operasi ubah/hapus lewat model ditolak dengan `LogicException`) dan sengaja tidak memakai `SoftDeletes`.
+- Data rahasia (kata sandi, hash, token reset, `remember_token`) tidak pernah dicatat di log aktivitas; percobaan login gagal juga tidak dicatat ke database untuk mencegah tabel dibanjiri.
+- Pembersihan log lama hanya dapat dijalankan oleh operator via terminal menggunakan `php artisan activity-log:prune` (minimal 30 hari, wajib `--force` untuk menghapus; tanpa `--force` berjalan sebagai *dry run*) dan tidak tersedia di antarmuka web.
 
 ## Pengembang
 
