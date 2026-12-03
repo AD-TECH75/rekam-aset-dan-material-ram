@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BarangFilterRequest;
 use App\Http\Requests\BarangRequest;
 use App\Models\Barang;
+use App\Services\LowStockNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class BarangController extends Controller
 {
+    public function __construct(private ?LowStockNotifier $lowStockNotifier = null) {}
     public function index(BarangFilterRequest $request): View
     {
         $filters = $request->validated();
@@ -33,7 +35,13 @@ class BarangController extends Controller
         $data = $request->validated();
         $data['stok_minimum'] ??= 0;
 
-        Barang::create($data);
+        $barang = Barang::create($data);
+
+        if ($barang->stok_minimum > 0) {
+            ($this->lowStockNotifier ??= app(LowStockNotifier::class))->notify([
+                ['barang' => $barang, 'sisa' => 0],
+            ]);
+        }
 
         return redirect()->route('barang.index')
             ->with('success', 'Barang berhasil ditambahkan.');
@@ -49,7 +57,18 @@ class BarangController extends Controller
         $data = $request->validated();
         $data['stok_minimum'] ??= 0;
 
+        $oldMinimum = (int) $barang->stok_minimum;
         $barang->update($data);
+
+        $newMinimum = (int) $barang->stok_minimum;
+        $sisa = $barang->getSisaStok();
+        $wasNotLow = $oldMinimum <= 0 || $sisa >= $oldMinimum;
+
+        if ($wasNotLow && $newMinimum > 0 && $sisa < $newMinimum) {
+            ($this->lowStockNotifier ??= app(LowStockNotifier::class))->notify([
+                ['barang' => $barang, 'sisa' => $sisa],
+            ]);
+        }
 
         return redirect()->route('barang.index')
             ->with('success', 'Barang berhasil diperbarui.');

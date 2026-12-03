@@ -55,12 +55,12 @@
                             <td>
                                 {{ $item->barang?->kode_barang }} - {{ $item->barang?->nama_barang }}
                                 @if ($item->barang?->trashed())
-                                    <span class="badge badge-warning">barang terhapus</span>
+                                    <span class="badge text-bg-warning">barang terhapus</span>
                                 @endif
                             </td>
                             <td>
                                 <span
-                                    class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'badge-success' : 'badge-danger' }}">
+                                    class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'text-bg-success' : 'text-bg-danger' }}">
                                     {{ $item->jenis_mutasi->value }}
                                 </span>
                             </td>
@@ -69,14 +69,14 @@
                         @else
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->email }}</td>
-                            <td><span class="badge badge-info">{{ $item->role->label() }}</span></td>
+                            <td><span class="badge text-bg-info">{{ $item->role->label() }}</span></td>
                         @endif
                         <td>{{ $item->deleted_at->format('d/m/Y H:i') }}</td>
                         <td>
                             <form action="{{ route('trash.restore', ['type' => $type, 'id' => $item->id]) }}" method="post"
                                 onsubmit="return confirm('Pulihkan data ini?')">
                                 @csrf
-                                <button type="submit" class="btn btn-success btn-xs">
+                                <button type="submit" class="btn btn-success btn-sm">
                                     <i class="bi bi-arrow-counterclockwise"></i> Aktifkan
                                 </button>
                             </form>

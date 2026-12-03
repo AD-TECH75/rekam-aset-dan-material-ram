@@ -100,7 +100,7 @@
                         @if ($showActions)
                             <td class="col-actions">
                                 @can('update', $item)
-                                    <a href="{{ route('barang.edit', $item) }}" class="btn btn-warning btn-xs">
+                                    <a href="{{ route('barang.edit', $item) }}" class="btn btn-warning btn-sm">
                                         <i class="bi bi-pencil-square"></i> Ubah
                                     </a>
                                 @endcan
@@ -109,7 +109,7 @@
                                         onsubmit="return confirm('Yakin ingin menghapus barang ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-xs">
+                                        <button type="submit" class="btn btn-danger btn-sm">
                                             <i class="bi bi-trash3"></i> Hapus
                                         </button>
                                     </form>

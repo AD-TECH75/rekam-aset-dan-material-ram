@@ -104,7 +104,7 @@
                                 <tr class="table-danger">
                                     <td>{{ $row->kode_barang }}</td>
                                     <td>{{ $row->nama_barang }}</td>
-                                    <td class="text-right font-weight-bold text-danger">
+                                    <td class="text-right fw-bold text-danger">
                                         {{ number_format($row->sisa_stok, 0, ',', '.') }} {{ $row->satuan }}
                                     </td>
                                     <td class="text-right">{{ number_format($row->stok_minimum, 0, ',', '.') }}</td>
@@ -146,7 +146,7 @@
                                 <td>{{ $item->barang?->kode_barang }} - {{ $item->barang?->nama_barang }}</td>
                                 <td>
                                     <span
-                                        class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'badge-success' : 'badge-danger' }}">
+                                        class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'text-bg-success' : 'text-bg-danger' }}">
                                         {{ $item->jenis_mutasi->value }}
                                     </span>
                                 </td>

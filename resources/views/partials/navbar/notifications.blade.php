@@ -7,11 +7,13 @@
 
 <li class="nav-item dropdown" id="notif-menu"
     data-latest-id="{{ $latestId }}" data-low-count="{{ $lowCount }}">
-    <a class="nav-link position-relative" href="#" role="button"
+    <a class="nav-link" href="#" role="button"
        data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi">
-        <i class="bi bi-bell-fill"></i>
-        <span id="notif-badge"
-              class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none"></span>
+        <span class="position-relative d-inline-flex align-items-center">
+            <i class="bi bi-bell-fill"></i>
+            <span id="notif-badge"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none notif-badge-pill"></span>
+        </span>
     </a>
 
     <div class="dropdown-menu dropdown-menu-end notif-dropdown p-0">

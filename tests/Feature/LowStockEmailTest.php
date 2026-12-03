@@ -402,4 +402,60 @@ class LowStockEmailTest extends TestCase
         $this->assertMatchesRegularExpression('/^MAIL_USERNAME=\s*$/m', $example);
         $this->assertMatchesRegularExpression('/^MAIL_PASSWORD=\s*$/m', $example);
     }
+
+    public function test_creating_barang_with_minimum_above_zero_sends_mailable_only_to_technicians(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->admin()->create();
+        $tech = User::factory()->technician()->create();
+        $viewer = User::factory()->viewer()->create();
+
+        $this->actingAs($admin)
+            ->post(route('barang.store'), [
+                'kode_barang' => 'BRG-NEW-01',
+                'nama_barang' => 'AIO Acer',
+                'satuan' => 'unit',
+                'stok_minimum' => 10,
+            ])
+            ->assertRedirect(route('barang.index'));
+
+        Mail::assertSent(LowStockAlertMail::class, function (LowStockAlertMail $mail) use ($tech) {
+            return $mail->hasTo($tech->email)
+                && $mail->namaBarang === 'AIO Acer'
+                && $mail->sisaStok === 0
+                && $mail->stokMinimum === 10;
+        });
+        Mail::assertNotSent(LowStockAlertMail::class, fn (LowStockAlertMail $mail) => $mail->hasTo($admin->email));
+        Mail::assertNotSent(LowStockAlertMail::class, fn (LowStockAlertMail $mail) => $mail->hasTo($viewer->email));
+        Mail::assertSentCount(1);
+    }
+
+    public function test_updating_barang_minimum_above_current_stock_sends_mailable_only_to_technicians(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->admin()->create();
+        $tech = User::factory()->technician()->create();
+        $barang = Barang::factory()->create(['nama_barang' => 'Mouse USB', 'stok_minimum' => 2]);
+        $this->mutasi($barang, 'Masuk', 5);
+
+        $this->actingAs($admin)
+            ->put(route('barang.update', $barang), [
+                'kode_barang' => $barang->kode_barang,
+                'nama_barang' => $barang->nama_barang,
+                'satuan' => $barang->satuan,
+                'stok_minimum' => 8,
+            ])
+            ->assertRedirect(route('barang.index'));
+
+        Mail::assertSent(LowStockAlertMail::class, function (LowStockAlertMail $mail) use ($tech) {
+            return $mail->hasTo($tech->email)
+                && $mail->namaBarang === 'Mouse USB'
+                && $mail->sisaStok === 5
+                && $mail->stokMinimum === 8;
+        });
+        Mail::assertNotSent(LowStockAlertMail::class, fn (LowStockAlertMail $mail) => $mail->hasTo($admin->email));
+        Mail::assertSentCount(1);
+    }
 }

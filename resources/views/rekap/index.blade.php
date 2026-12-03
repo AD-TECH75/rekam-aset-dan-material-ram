@@ -11,13 +11,13 @@
     <div class="card-header">
         <h3 class="card-title">Total Masuk, Total Keluar, dan Sisa Stok per Barang</h3>
         <div class="card-tools">
-            <span class="badge badge-danger">Merah</span>
-            <small class="text-muted mr-2">sisa stok kurang dari stok minimum</small>
+            <span class="badge text-bg-danger">Merah</span>
+            <small class="text-muted me-2">sisa stok kurang dari stok minimum</small>
             @can('export')
-                <a href="{{ route('export.rekap.csv') }}" class="btn btn-success btn-xs">
+                <a href="{{ route('export.rekap.csv') }}" class="btn btn-success btn-sm">
                     <i class="fas fa-file-csv"></i> CSV
                 </a>
-                <a href="{{ route('export.rekap.pdf') }}" class="btn btn-danger btn-xs">
+                <a href="{{ route('export.rekap.pdf') }}" class="btn btn-danger btn-sm">
                     <i class="fas fa-file-pdf"></i> PDF
                 </a>
             @endcan
@@ -46,10 +46,10 @@
                         <td>{{ $row->satuan }}</td>
                         <td class="text-right">{{ number_format($row->total_masuk, 0, ',', '.') }}</td>
                         <td class="text-right">{{ number_format($row->total_keluar, 0, ',', '.') }}</td>
-                        <td class="text-right font-weight-bold">
+                        <td class="text-right fw-bold">
                             {{ number_format($row->sisa_stok, 0, ',', '.') }}
                             @if ($row->di_bawah_minimum)
-                                <span class="badge badge-danger" title="Stok minimum: {{ $row->stok_minimum }}">{{ 'Di bawah minimum' }}</span>
+                                <span class="badge text-bg-danger" title="Stok minimum: {{ $row->stok_minimum }}">{{ 'Di bawah minimum' }}</span>
                             @endif
                         </td>
                     </tr>
@@ -61,7 +61,7 @@
             </tbody>
             @if ($rekap->isNotEmpty())
                 <tfoot>
-                    <tr class="bg-light font-weight-bold">
+                    <tr class="bg-light fw-bold">
                         <td colspan="4" class="text-right">Total</td>
                         <td class="text-right">{{ number_format($totals['total_masuk'], 0, ',', '.') }}</td>
                         <td class="text-right">{{ number_format($totals['total_keluar'], 0, ',', '.') }}</td>

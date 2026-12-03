@@ -138,7 +138,7 @@
                         <td>{{ $item->barang?->kode_barang }} - {{ $item->barang?->nama_barang }}</td>
                         <td>
                             <span
-                                class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'badge-success' : 'badge-danger' }}">
+                                class="badge {{ $item->jenis_mutasi->value === 'Masuk' ? 'text-bg-success' : 'text-bg-danger' }}">
                                 {{ $item->jenis_mutasi->value }}
                             </span>
                         </td>
@@ -147,7 +147,7 @@
                         @if ($showActions)
                             <td class="col-actions">
                                 @can('update', $item)
-                                    <a href="{{ route('mutasi.edit', $item) }}" class="btn btn-warning btn-xs">
+                                    <a href="{{ route('mutasi.edit', $item) }}" class="btn btn-warning btn-sm">
                                         <i class="bi bi-pencil-square"></i> Ubah
                                     </a>
                                 @endcan
@@ -156,7 +156,7 @@
                                         onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-xs">
+                                        <button type="submit" class="btn btn-danger btn-sm">
                                             <i class="bi bi-trash"></i> Hapus
                                         </button>
                                     </form>

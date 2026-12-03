@@ -54,6 +54,12 @@
         min-width: 280px;
     }
 
+    .notif-badge-pill {
+        font-size: 0.65rem;
+        padding: 0.2em 0.45em;
+        line-height: 1;
+    }
+
     .notif-dropdown {
         width: 340px;
         max-width: 92vw;
@@ -64,8 +70,33 @@
         overflow-y: auto;
     }
 
+    @media (max-width: 575.98px) {
+        #notif-menu {
+            position: static;
+        }
+
+        #notif-menu .notif-dropdown {
+            position: fixed;
+            top: 3.5rem;
+            left: 0.75rem;
+            right: 0.75rem;
+            width: auto;
+            max-width: none;
+            transform: none !important;
+            z-index: 1055;
+        }
+
+        .notif-scroll {
+            max-height: 60vh;
+        }
+    }
+
     .page-location {
         font-size: 1.05rem;
+    }
+
+    .text-right {
+        text-align: right !important;
     }
 </style>
 <script>

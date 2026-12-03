@@ -35,16 +35,16 @@
                         <td>
                             {{ $item->name }}
                             @if ($item->is(auth()->user()))
-                                <span class="badge badge-secondary">Anda</span>
+                                <span class="badge text-bg-secondary">Anda</span>
                             @endif
                             @if ($item->avatar_url)
                                 <span class="badge text-bg-warning ms-1">Foto custom</span>
                             @endif
                         </td>
                         <td>{{ $item->email }}</td>
-                        <td><span class="badge badge-info">{{ $item->role->label() }}</span></td>
+                        <td><span class="badge text-bg-info">{{ $item->role->label() }}</span></td>
                         <td>
-                            <a href="{{ route('users.edit', $item) }}" class="btn btn-warning btn-xs">
+                            <a href="{{ route('users.edit', $item) }}" class="btn btn-warning btn-sm">
                                 <i class="bi bi-pencil-square"></i> Ubah
                             </a>
                             @if ($item->avatar_url)
@@ -62,7 +62,7 @@
                                     onsubmit="return confirm('Yakin ingin menonaktifkan akun ini?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-xs">
+                                    <button type="submit" class="btn btn-danger btn-sm">
                                         <i class="bi bi-person-slash"></i> Nonaktifkan
                                     </button>
                                 </form>
