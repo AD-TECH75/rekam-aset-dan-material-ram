@@ -14,12 +14,7 @@
             <form id="resetPasswordForm" action="{{ route('password.store') }}" method="post">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
-
-                <div class="input-box animation" style="--i: 1; --j: 22">
-                    <input type="email" id="email" name="email" value="{{ old('email', $email) }}" placeholder=" " autocomplete="username" readonly required>
-                    <label for="email">Email</label>
-                    <i class="bi bi-envelope"></i>
-                </div>
+                <input type="hidden" name="email" value="{{ old('email', $email) }}">
 
                 <div class="input-box animation" style="--i: 2; --j: 23">
                     <input type="password" id="password" name="password" placeholder=" " autocomplete="new-password" autofocus required>

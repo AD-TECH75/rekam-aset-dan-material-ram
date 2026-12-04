@@ -1,0 +1,50 @@
+// ERD Database RAM (Rekam Aset dan Material)
+// Import atau paste file ini ke https://dbdiagram.io
+
+Table users {
+  id bigint [pk, increment]
+  name varchar [not null]
+  email varchar [unique, not null]
+  email_verified_at timestamp [null]
+  password varchar [not null]
+  role varchar [not null, default: 'viewer', note: 'admin | teknisi | viewer']
+  avatar_url varchar [null]
+  remember_token varchar [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  deleted_at timestamp [null]
+}
+
+Table barang {
+  id bigint [pk, increment]
+  kode_barang varchar(50) [not null, note: 'Unique untuk data aktif (deleted_at IS NULL)']
+  nama_barang varchar(150) [not null]
+  satuan varchar(30) [not null]
+  stok_minimum integer [not null, default: 0]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  deleted_at timestamp [null]
+}
+
+Table mutasi_stok {
+  id bigint [pk, increment]
+  id_barang bigint [not null, ref: > barang.id]
+  jenis_mutasi varchar [not null, note: 'Masuk | Keluar']
+  jumlah integer [not null]
+  tanggal date [not null]
+  keperluan text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  deleted_at timestamp [null]
+}
+
+Table activity_logs {
+  id bigint [pk, increment]
+  user_id bigint [null, ref: > users.id]
+  action varchar [not null]
+  subject_type varchar [not null]
+  subject_id bigint [null]
+  subject_label varchar [null]
+  changes jsonb [null]
+  created_at timestamp [not null]
+}
