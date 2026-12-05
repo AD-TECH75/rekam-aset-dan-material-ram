@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\JenisMutasi;
 use App\Http\Requests\BarangFilterRequest;
 use App\Http\Requests\BarangRequest;
 use App\Models\Barang;
@@ -17,6 +18,8 @@ class BarangController extends Controller
         $filters = $request->validated();
 
         $barang = Barang::query()
+            ->withSum(['mutasiStok as total_masuk' => fn ($q) => $q->where('jenis_mutasi', JenisMutasi::Masuk->value)], 'jumlah')
+            ->withSum(['mutasiStok as total_keluar' => fn ($q) => $q->where('jenis_mutasi', JenisMutasi::Keluar->value)], 'jumlah')
             ->filter($filters)
             ->sort($filters)
             ->paginate(10)

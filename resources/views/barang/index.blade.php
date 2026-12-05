@@ -45,6 +45,7 @@
                         <option value="nama_barang" @selected(($filters['sort'] ?? null) === 'nama_barang')>Nama Barang</option>
                         <option value="satuan" @selected(($filters['sort'] ?? null) === 'satuan')>Satuan</option>
                         <option value="stok_minimum" @selected(($filters['sort'] ?? null) === 'stok_minimum')>Stok Minimum</option>
+                        <option value="stok_saat_ini" @selected(($filters['sort'] ?? null) === 'stok_saat_ini')>Stok Saat Ini</option>
                     </select>
                 </div>
                 <div class="col-md-3 form-group">
@@ -84,6 +85,7 @@
                     @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'nama_barang', 'label' => 'Nama Barang', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc'])
                     @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'satuan', 'label' => 'Satuan', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc'])
                     @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'stok_minimum', 'label' => 'Stok Minimum', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc', 'class' => 'text-right'])
+                    @include('partials.sortable-th', ['route' => 'barang.index', 'column' => 'stok_saat_ini', 'label' => 'Stok Saat Ini', 'filters' => $filters, 'defaultSort' => 'kode_barang', 'defaultDirection' => 'asc', 'class' => 'text-right'])
                     @if ($showActions)
                         <th class="col-actions" style="width: 160px">Aksi</th>
                     @endif
@@ -97,6 +99,10 @@
                         <td>{{ $item->nama_barang }}</td>
                         <td>{{ $item->satuan }}</td>
                         <td class="text-right">{{ $item->stok_minimum }}</td>
+                        @php
+                            $stokSaatIni = (int) ($item->total_masuk ?? 0) - (int) ($item->total_keluar ?? 0);
+                        @endphp
+                        <td class="text-right fw-bold">{{ number_format($stokSaatIni, 0, ',', '.') }}</td>
                         @if ($showActions)
                             <td class="col-actions">
                                 @can('update', $item)
@@ -119,7 +125,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $showActions ? 6 : 5 }}" class="text-center text-muted">Belum ada data barang.</td>
+                        <td colspan="{{ $showActions ? 7 : 6 }}" class="text-center text-muted">Belum ada data barang.</td>
                     </tr>
                 @endforelse
             </tbody>

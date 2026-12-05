@@ -15,6 +15,7 @@ class BarangFilterRequest extends FormRequest
         'nama_barang',
         'satuan',
         'stok_minimum',
+        'stok_saat_ini',
     ];
 
     public function authorize(): bool

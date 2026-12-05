@@ -73,14 +73,23 @@ class Barang extends Model
     public function scopeSort(Builder $query, array $filters): Builder
     {
         $sort = $filters['sort'] ?? 'kode_barang';
+        $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
+        if ($sort === 'stok_saat_ini') {
+            return $query
+                ->orderByRaw(
+                    '(SELECT COALESCE(SUM(CASE WHEN jenis_mutasi = ? THEN jumlah WHEN jenis_mutasi = ? THEN -jumlah ELSE 0 END), 0) FROM mutasi_stok WHERE mutasi_stok.id_barang = barang.id AND mutasi_stok.deleted_at IS NULL) ' . $direction,
+                    [JenisMutasi::Masuk->value, JenisMutasi::Keluar->value]
+                )
+                ->orderBy('id', $direction);
+        }
+
         $column = match ($sort) {
             'nama_barang' => 'nama_barang',
             'satuan' => 'satuan',
             'stok_minimum' => 'stok_minimum',
             default => 'kode_barang',
         };
-
-        $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
 
         return $query
             ->orderBy($column, $direction)
