@@ -219,6 +219,27 @@ body {
     box-shadow: 0 0 0 3px rgba(0, 170, 255, 0.45);
 }
 
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: rgba(0, 170, 255, 0.45);
+}
+
+.btn:disabled:hover::before {
+    top: -100%;
+}
+
+.input-box input:disabled,
+.remember input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.remember:has(input:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .form-box .loreg-link {
     font-size: 14.5px;
     color: white;

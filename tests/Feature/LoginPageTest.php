@@ -132,4 +132,31 @@ class LoginPageTest extends TestCase
             ->assertOk()
             ->assertSee('Email wajib diisi.');
     }
+
+    public function test_rate_limited_login_renders_disabled_login_page_with_countdown(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('login.store'), [
+                'email' => 'user@example.com',
+                'password' => 'salah',
+            ]);
+        }
+
+        $response = $this->post(route('login.store'), [
+            'email' => 'user@example.com',
+            'password' => 'salah',
+        ]);
+
+        $response->assertStatus(429)
+            ->assertSee('<title>RAM - Login</title>', false)
+            ->assertSee('id="loginForm"', false)
+            ->assertSee('data-rate-limit-box', false)
+            ->assertSee('data-rate-limit-seconds', false)
+            ->assertSee('Silakan tunggu 1 menit');
+
+        $html = $response->getContent();
+        $this->assertMatchesRegularExpression('/<input[^>]*id="login-email"[^>]*\bdisabled\b/', $html);
+        $this->assertMatchesRegularExpression('/<input[^>]*id="login-password"[^>]*\bdisabled\b/', $html);
+        $this->assertMatchesRegularExpression('/<button[^>]*type="submit"[^>]*\bdisabled\b/', $html);
+    }
 }

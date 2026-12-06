@@ -46,5 +46,35 @@
 				show(link.dataset.authPanel);
 			});
 		});
+
+		wrapper.querySelectorAll('[data-rate-limit-box]').forEach((box) => {
+			const form = box.closest('form');
+			const counter = box.querySelector('[data-rate-limit-seconds]');
+			let remaining = parseInt(box.dataset.retryAfter || '60', 10);
+
+			if (!form || !counter || Number.isNaN(remaining) || remaining <= 0) {
+				return;
+			}
+
+			const controls = form.querySelectorAll('input, button');
+
+			const timer = window.setInterval(() => {
+				remaining -= 1;
+
+				if (remaining <= 0) {
+					window.clearInterval(timer);
+					controls.forEach((control) => {
+						control.disabled = false;
+					});
+					box.classList.remove('error-msg');
+					box.classList.add('success-msg');
+					box.setAttribute('role', 'status');
+					box.textContent = 'Waktu tunggu selesai. Silakan coba lagi.';
+					return;
+				}
+
+				counter.textContent = String(remaining);
+			}, 1000);
+		});
 	});
 })();

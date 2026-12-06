@@ -1,6 +1,10 @@
 @php
     $panel = $panel ?? 'login';
     $isForgot = $panel === 'forgot';
+    $rateLimited = (bool) ($rateLimited ?? false);
+    $retryAfter = max(1, (int) ($retryAfter ?? 60));
+    $loginRateLimited = $rateLimited && ! $isForgot;
+    $forgotRateLimited = $rateLimited && $isForgot;
     $appName = config('app.name');
     $loginTitle = 'RAM - Login';
     $forgotTitle = 'RAM - Lupa Kata Sandi';
@@ -36,27 +40,33 @@
                 @csrf
 
                 <div class="input-box animation" style="--i: 1; --j: 22">
-                    <input type="email" id="login-email" name="email" value="{{ $isForgot ? '' : old('email') }}"
-                           placeholder=" " autocomplete="username" required @if (! $isForgot) autofocus @endif>
+                    <input type="email" id="login-email" name="email" value="{{ $isForgot ? '' : old('email', $loginRateLimited ? request()->input('email') : '') }}"
+                           placeholder=" " autocomplete="username" required @if (! $isForgot && ! $loginRateLimited) autofocus @endif @disabled($loginRateLimited)>
                     <label for="login-email">Email</label>
                     <i class="bi bi-envelope"></i>
                 </div>
 
                 <div class="input-box animation" style="--i: 2; --j: 23">
                     <input type="password" id="login-password" name="password"
-                           placeholder=" " autocomplete="current-password" required>
+                           placeholder=" " autocomplete="current-password" required @disabled($loginRateLimited)>
                     <label for="login-password">Kata sandi</label>
                     <i class="bi bi-lock"></i>
                 </div>
 
                 <label class="remember animation" style="--i: 3; --j: 24">
-                    <input type="checkbox" name="remember" value="1">
+                    <input type="checkbox" name="remember" value="1" @disabled($loginRateLimited)>
                     Ingat saya
                 </label>
 
-                <button type="submit" class="btn animation" style="--i: 4; --j: 25">Masuk</button>
+                <button type="submit" class="btn animation" style="--i: 4; --j: 25" @disabled($loginRateLimited)>Masuk</button>
 
-                @if (! $isForgot && $errors->any())
+                @if ($loginRateLimited)
+                    <div class="animation" style="--i: 5; --j: 26">
+                        <div class="error-msg rate-limit-msg" role="alert" data-rate-limit-box data-retry-after="{{ $retryAfter }}">
+                            Terlalu banyak percobaan masuk. Silakan tunggu 1 menit (<span data-rate-limit-seconds>{{ $retryAfter }}</span> detik) sebelum mencoba lagi.
+                        </div>
+                    </div>
+                @elseif (! $isForgot && isset($errors) && $errors->any())
                     <div class="animation" style="--i: 5; --j: 26">
                         <div class="error-msg" role="alert">{{ $errors->first() }}</div>
                     </div>
@@ -87,15 +97,21 @@
                 @csrf
 
                 <div class="input-box animation" style="--i: 18; --j: 1">
-                    <input type="email" id="forgot-email" name="email" value="{{ $isForgot ? old('email') : '' }}"
-                           placeholder=" " autocomplete="email" required @if ($isForgot) autofocus @endif>
+                    <input type="email" id="forgot-email" name="email" value="{{ $isForgot ? old('email', $forgotRateLimited ? request()->input('email') : '') : '' }}"
+                           placeholder=" " autocomplete="email" required @if ($isForgot && ! $forgotRateLimited) autofocus @endif @disabled($forgotRateLimited)>
                     <label for="forgot-email">Email</label>
                     <i class="bi bi-envelope"></i>
                 </div>
 
-                <button type="submit" class="btn animation" style="--i: 19; --j: 2">Kirim Tautan</button>
+                <button type="submit" class="btn animation" style="--i: 19; --j: 2" @disabled($forgotRateLimited)>Kirim Tautan</button>
 
-                @if ($isForgot && $errors->any())
+                @if ($forgotRateLimited)
+                    <div class="animation" style="--i: 20; --j: 3">
+                        <div class="error-msg rate-limit-msg" role="alert" data-rate-limit-box data-retry-after="{{ $retryAfter }}">
+                            Terlalu banyak percobaan. Silakan tunggu 1 menit (<span data-rate-limit-seconds>{{ $retryAfter }}</span> detik) sebelum mencoba lagi.
+                        </div>
+                    </div>
+                @elseif ($isForgot && isset($errors) && $errors->any())
                     <div class="animation" style="--i: 20; --j: 3">
                         <div class="error-msg" role="alert">{{ $errors->first() }}</div>
                     </div>
