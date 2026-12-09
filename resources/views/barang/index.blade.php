@@ -12,6 +12,19 @@
         fn($item) => auth()->user()->can('update', $item) || auth()->user()->can('delete', $item)
     );
 @endphp
+
+@if (session('import_errors'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Import data barang gagal:</div>
+        <ul class="mb-0 ps-3">
+            @foreach (session('import_errors') as $importError)
+                <li>{{ $importError }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+    </div>
+@endif
+
 <div class="card card-outline card-primary">
     <div class="card-header">
         <h3 class="card-title"><i class="bi bi-search"></i> Pencarian &amp; Pengurutan</h3>
@@ -68,7 +81,10 @@
     <div class="card-header">
         <h3 class="card-title">Daftar Barang Habis Pakai</h3>
         @can('create', App\Models\Barang::class)
-            <div class="card-tools">
+            <div class="card-tools d-flex gap-2">
+                <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#importBarangModal">
+                    <i class="bi bi-file-earmark-arrow-up"></i> Import
+                </button>
                 <a href="{{ route('barang.create') }}" class="btn btn-primary btn-sm">
                     <i class="bi bi-plus"></i> Tambah Barang
                 </a>
@@ -138,4 +154,47 @@
         </div>
     @endif
 </div>
+
+@can('create', App\Models\Barang::class)
+<div class="modal fade" id="importBarangModal" tabindex="-1" aria-labelledby="importBarangModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ route('barang.import') }}" method="post" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="importBarangModalLabel">
+                        <i class="bi bi-file-earmark-arrow-up me-1"></i> Import Data Barang
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-2">
+                        Unggah file Excel (<code>.xlsx</code>, <code>.xls</code>) atau CSV (<code>.csv</code>) dengan kolom header:
+                        <code>kode_barang</code>, <code>nama_barang</code>, <code>satuan</code>, dan opsional <code>stok_minimum</code>.
+                    </p>
+                    <div class="mb-3">
+                        <a href="{{ route('barang.import.template') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-download"></i> Unduh Template Excel
+                        </a>
+                    </div>
+                    <div class="mb-2">
+                        <label for="import_file" class="form-label">Pilih File</label>
+                        <input type="file" id="import_file" name="file" class="form-control @error('file') is-invalid @enderror" accept=".xlsx,.xls,.csv" required>
+                        @error('file')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="form-text">Maksimal ukuran file 5 MB.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-upload"></i> Import
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endcan
 @stop

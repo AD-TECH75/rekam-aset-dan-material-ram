@@ -55,6 +55,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('can:create,'.Barang::class)->group(function () {
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
+            Route::post('/import', 'import')->name('import');
+            Route::get('/import/template', 'importTemplate')->name('import.template');
         });
 
         Route::middleware('can:update,barang')->group(function () {

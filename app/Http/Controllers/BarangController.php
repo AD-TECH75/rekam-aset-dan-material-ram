@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\JenisMutasi;
+use App\Exports\BarangTemplateExport;
 use App\Http\Requests\BarangFilterRequest;
+use App\Http\Requests\BarangImportRequest;
 use App\Http\Requests\BarangRequest;
+use App\Imports\BarangImport;
 use App\Models\Barang;
 use App\Services\LowStockNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BarangController extends Controller
 {
@@ -89,5 +94,37 @@ class BarangController extends Controller
 
         return redirect()->route('barang.index')
             ->with('success', 'Barang berhasil dihapus.');
+    }
+
+    public function import(BarangImportRequest $request): RedirectResponse
+    {
+        $import = new BarangImport;
+
+        try {
+            Excel::import($import, $request->file('file'));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('barang.index')
+                ->with('error', 'Gagal membaca file import. Pastikan format file valid (.xlsx, .xls, atau .csv).');
+        }
+
+        if ($import->hasErrors()) {
+            return redirect()->route('barang.index')
+                ->with('import_errors', $import->getErrors());
+        }
+
+        $crossedItems = $import->getCrossedItems();
+        if ($crossedItems !== []) {
+            ($this->lowStockNotifier ??= app(LowStockNotifier::class))->notify($crossedItems);
+        }
+
+        return redirect()->route('barang.index')
+            ->with('success', "{$import->getImportedCount()} data barang berhasil diimport.");
+    }
+
+    public function importTemplate(): BinaryFileResponse
+    {
+        return Excel::download(new BarangTemplateExport, 'template-import-barang.xlsx');
     }
 }
