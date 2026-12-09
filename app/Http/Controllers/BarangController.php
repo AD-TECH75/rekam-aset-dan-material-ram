@@ -9,8 +9,10 @@ use App\Http\Requests\BarangImportRequest;
 use App\Http\Requests\BarangRequest;
 use App\Imports\BarangImport;
 use App\Models\Barang;
+use App\Models\MutasiStok;
 use App\Services\LowStockNotifier;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -42,12 +44,28 @@ class BarangController extends Controller
     {
         $data = $request->validated();
         $data['stok_minimum'] ??= 0;
+        $stokAwal = (int) ($data['stok_awal'] ?? 0);
+        unset($data['stok_awal']);
 
-        $barang = Barang::create($data);
+        $barang = DB::transaction(function () use ($data, $stokAwal): Barang {
+            $barang = Barang::create($data);
 
-        if ($barang->stok_minimum > 0) {
+            if ($stokAwal > 0) {
+                MutasiStok::create([
+                    'id_barang' => $barang->id,
+                    'jenis_mutasi' => JenisMutasi::Masuk,
+                    'jumlah' => $stokAwal,
+                    'tanggal' => now()->toDateString(),
+                    'keperluan' => 'Stok awal',
+                ]);
+            }
+
+            return $barang;
+        });
+
+        if ($barang->stok_minimum > 0 && $stokAwal < $barang->stok_minimum) {
             ($this->lowStockNotifier ??= app(LowStockNotifier::class))->notify([
-                ['barang' => $barang, 'sisa' => 0],
+                ['barang' => $barang, 'sisa' => $stokAwal],
             ]);
         }
 

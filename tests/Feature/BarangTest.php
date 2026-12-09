@@ -343,4 +343,81 @@ class BarangTest extends TestCase
             ->assertSee('sort=nama_barang')
             ->assertSee('direction=desc');
     }
+
+    public function test_create_form_shows_stok_awal_while_edit_form_does_not(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $barang = Barang::factory()->create();
+
+        $this->actingAs($admin)
+            ->get(route('barang.create'))
+            ->assertOk()
+            ->assertSee('name="stok_awal"', false)
+            ->assertSee('Jumlah Barang Saat Ini');
+
+        $this->actingAs($admin)
+            ->get(route('barang.edit', $barang))
+            ->assertOk()
+            ->assertDontSee('name="stok_awal"', false)
+            ->assertDontSee('Jumlah Barang Saat Ini');
+    }
+
+    public function test_store_with_stok_awal_creates_initial_mutasi_masuk_and_skips_low_stock_email_when_sufficient(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        User::factory()->technician()->create(['email' => 'teknisi@example.test']);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('barang.store'), $this->validData([
+                'stok_minimum' => 5,
+                'stok_awal' => 10,
+            ]))
+            ->assertRedirect(route('barang.index'));
+
+        $barang = Barang::where('kode_barang', 'BRG-001')->firstOrFail();
+        $this->assertSame(10, $barang->getSisaStok());
+        $this->assertDatabaseHas('mutasi_stok', [
+            'id_barang' => $barang->id,
+            'jenis_mutasi' => \App\Enums\JenisMutasi::Masuk->value,
+            'jumlah' => 10,
+            'keperluan' => 'Stok awal',
+        ]);
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+    }
+
+    public function test_store_with_stok_awal_below_minimum_sends_low_stock_email_with_actual_sisa(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $tech = User::factory()->technician()->create(['email' => 'teknisi@example.test']);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('barang.store'), $this->validData([
+                'stok_minimum' => 10,
+                'stok_awal' => 3,
+            ]))
+            ->assertRedirect(route('barang.index'));
+
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\LowStockAlertMail::class, function ($mail) use ($tech) {
+            return $mail->hasTo($tech->email)
+                && $mail->sisaStok === 3
+                && $mail->stokMinimum === 10;
+        });
+    }
+
+    public function test_store_rejects_invalid_stok_awal(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('barang.store'), $this->validData(['stok_awal' => -1]))
+            ->assertSessionHasErrors('stok_awal');
+
+        $this->actingAs($admin)
+            ->post(route('barang.store'), $this->validData(['stok_awal' => 'abc']))
+            ->assertSessionHasErrors('stok_awal');
+
+        $this->assertDatabaseCount('barang', 0);
+    }
 }

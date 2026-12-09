@@ -36,3 +36,16 @@
         <span class="invalid-feedback">{{ $message }}</span>
     @enderror
 </div>
+
+@if (! $barang->exists)
+    <div class="form-group">
+        <label for="stok_awal">Jumlah Barang Saat Ini</label>
+        <input type="number" id="stok_awal" name="stok_awal" min="0" step="1"
+            value="{{ old('stok_awal', 0) }}"
+            class="form-control @error('stok_awal') is-invalid @enderror">
+        @error('stok_awal')
+            <span class="invalid-feedback">{{ $message }}</span>
+        @enderror
+        <small class="form-text text-muted">Jika lebih dari 0, otomatis dicatat sebagai mutasi barang masuk awal.</small>
+    </div>
+@endif

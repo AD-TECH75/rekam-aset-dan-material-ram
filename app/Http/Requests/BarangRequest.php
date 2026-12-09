@@ -38,6 +38,7 @@ class BarangRequest extends FormRequest
             'nama_barang' => ['required', 'string', 'max:150'],
             'satuan' => ['required', 'string', 'max:30'],
             'stok_minimum' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'stok_awal' => $barang === null ? ['nullable', 'integer', 'min:0', 'max:1000000'] : ['prohibited'],
         ];
     }
 
@@ -54,6 +55,9 @@ class BarangRequest extends FormRequest
             'stok_minimum.integer' => 'Stok minimum harus berupa bilangan bulat.',
             'stok_minimum.min' => 'Stok minimum tidak boleh kurang dari 0.',
             'stok_minimum.max' => 'Stok minimum maksimal :max.',
+            'stok_awal.integer' => 'Jumlah barang saat ini harus berupa bilangan bulat.',
+            'stok_awal.min' => 'Jumlah barang saat ini tidak boleh kurang dari 0.',
+            'stok_awal.max' => 'Jumlah barang saat ini maksimal :max.',
         ];
     }
 }
